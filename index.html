@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="منظّم">
+<title>منظّم — برنامجي اليومي</title>
+<style>
+:root{
+  --bg:#f6f2ec; --card:#fffdfa; --ink:#2f3a37; --ink2:#6b7a75;
+  --line:#e6ded2; --sage:#5f8a7d; --sage-soft:#e3efe9; --sand:#c9a87c;
+  --rose:#b9788a; --rose-soft:#f6e8ec; --amber:#c98b3f; --amber-soft:#faf0df;
+  --ok:#4d8b6a; --shadow:0 1px 2px rgba(47,58,55,.05),0 6px 20px rgba(47,58,55,.06);
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.7; padding-bottom:96px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:660px;margin:0 auto;padding:0 14px}
+header{padding:18px 0 8px}
+.hi{font-size:13px;color:var(--ink2);letter-spacing:.2px}
+h1{font-size:22px;margin:2px 0 0;font-weight:700}
+.datebar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}
+.chip.b{background:var(--sage-soft);border-color:#cfe3da;color:#37675a;font-weight:600}
+.chip.r{background:var(--rose-soft);border-color:#eed4dc;color:#8f4f61;font-weight:600}
+.chip.a{background:var(--amber-soft);border-color:#f0dfc2;color:#8a5c1e;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:700}
+.card h3{font-size:14px;margin:16px 0 6px;font-weight:700;color:var(--sage)}
+.muted{color:var(--ink2);font-size:13.5px}
+.banner{border-radius:var(--r);padding:14px 16px;margin:12px 0;font-size:14px;line-height:1.75;border:1px solid}
+.banner b{display:block;margin-bottom:3px;font-size:14.5px}
+.banner.rose{background:var(--rose-soft);border-color:#eed4dc;color:#7d4053}
+.banner.sage{background:var(--sage-soft);border-color:#cfe3da;color:#31604f}
+.banner.amber{background:var(--amber-soft);border-color:#f0dfc2;color:#7d5117}
+/* progress ring */
+.ringrow{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:82px;height:82px;flex:0 0 82px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.stat{display:flex;gap:11px;flex-wrap:wrap}
+.stat div{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.stat b{display:block;font-size:18px;color:var(--ink);font-weight:700;line-height:1.3}
+/* tasks */
+.blk{margin-top:14px}
+.blkh{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.blkh b{font-size:14.5px}
+.blkh span{font-size:12px;color:var(--ink2)}
+.task{display:flex;gap:11px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid #f2ece2;cursor:pointer}
+.task:last-child{border-bottom:0}
+.box{flex:0 0 22px;width:22px;height:22px;border:2px solid #cdbfa9;border-radius:7px;margin-top:3px;
+  display:flex;align-items:center;justify-content:center;transition:.15s;background:#fff}
+.task.on .box{background:var(--sage);border-color:var(--sage)}
+.box svg{opacity:0;width:13px;height:13px}
+.task.on .box svg{opacity:1}
+.tx{flex:1;min-width:0}
+.tt{font-size:15px;line-height:1.55}
+.task.on .tt{color:#9aa8a3;text-decoration:line-through}
+.tip{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.core{font-size:10.5px;background:var(--sage-soft);color:#37675a;border-radius:5px;padding:1px 6px;margin-inline-start:6px;vertical-align:middle;font-weight:700}
+.pmsflag{font-size:10.5px;background:var(--rose-soft);color:#8f4f61;border-radius:5px;padding:1px 6px;margin-inline-start:6px;vertical-align:middle;font-weight:700}
+/* buttons */
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:11px;padding:9px 14px;font-size:14px;font-family:inherit;cursor:pointer;font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn.p{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.g{background:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input,select,textarea{font-family:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;color:var(--ink);width:100%}
+label{font-size:13px;color:var(--ink2);display:block;margin:10px 0 4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,253,250,.97);border-top:1px solid var(--line);
+  backdrop-filter:blur(10px);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.navin{max-width:660px;margin:0 auto;display:flex}
+.navb{flex:1;background:none;border:0;padding:9px 1px 8px;font-family:inherit;font-size:10px;color:var(--ink2);
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.navb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.navb.on{color:var(--sage);font-weight:700}
+.page{display:none}.page.on{display:block}
+/* week grid */
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-top:8px}
+.wk .d{font-size:11px;color:var(--ink2);padding-bottom:4px}
+.wk .c{border:1px solid var(--line);border-radius:10px;padding:7px 2px;background:#fff;font-size:11px}
+.wk .c b{display:block;font-size:14px;margin-bottom:3px}
+.wk .c.today{border-color:var(--sage);border-width:2px}
+.bar{height:5px;background:#eee6da;border-radius:9px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:9px}
+/* misc lists */
+ul.tight{margin:6px 0;padding-inline-start:20px}
+ul.tight li{margin:5px 0;font-size:14.3px;line-height:1.65}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f2ece2;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--ink2)}
+.mood{display:flex;gap:7px;margin-top:6px}
+.mood button{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 0;font-size:19px;cursor:pointer}
+.mood button.on{background:var(--sage-soft);border-color:var(--sage)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.tag.on{background:var(--rose-soft);border-color:#e5bfcb;color:#8f4f61;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:right;padding:7px 4px;border-bottom:1px solid #f2ece2}
+th{color:var(--ink2);font-weight:600;font-size:12.5px}
+.small{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.toast{position:fixed;bottom:82px;right:50%;transform:translateX(50%);background:#2f3a37;color:#fff;
+  padding:10px 18px;border-radius:11px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.on{opacity:1}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+details summary{cursor:pointer;font-weight:600;font-size:14.5px}
+details[open] summary{margin-bottom:8px}
+.quote{background:linear-gradient(180deg,#fffdf8,#fbf7ef);border:1px solid #ece2d1;
+  border-radius:var(--r);padding:18px 18px 14px;margin:14px 0 4px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden}
+.quote:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#c9a87c,#5f8a7d)}
+.qk{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--sand);margin-bottom:7px}
+.qt{font-size:18.5px;line-height:2.05;font-weight:600;color:#33403c}
+.qs{font-size:12.5px;color:var(--ink2);margin-top:9px}
+.qbtn{margin-top:11px;background:none;border:0;color:var(--sage);font-family:inherit;
+  font-size:13px;font-weight:600;cursor:pointer;padding:2px 0}
+/* lock */
+.lock{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#f6f2ec,#eee6da);
+  display:flex;align-items:center;justify-content:center;padding:22px}
+.lockbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px;
+  width:100%;max-width:340px;text-align:center;box-shadow:0 10px 40px rgba(47,58,55,.10)}
+.lockico{font-size:38px;line-height:1}
+.lockbox h2{font-size:21px;margin:8px 0 4px;font-weight:800}
+.lockbox p{font-size:13.5px;color:var(--ink2);margin:0 0 16px;line-height:1.7}
+.lockbox input[type=password]{text-align:center;font-size:17px;letter-spacing:2px;padding:12px}
+.lockrem{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--ink2);cursor:pointer}
+.lockrem input{width:18px;height:18px;flex:0 0 18px}
+.lockerr{color:#a04a5e;font-size:13px;margin-top:10px;min-height:18px;font-weight:600}
+.lockbox .note{font-size:11.5px;color:var(--ink2);margin-top:16px;line-height:1.6;font-weight:400}
+/* score */
+.score{background:linear-gradient(140deg,#fffdf8 0%,#f7f2e8 100%);border-color:#e9dfcd}
+.scTop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scLbl{font-size:12.5px;color:var(--ink2);font-weight:600}
+.scNum{font-size:34px;font-weight:800;line-height:1.15;color:#33403c;letter-spacing:-.5px}
+.scNum small{font-size:16px;font-weight:600;color:var(--ink2)}
+.scTier{text-align:center;font-size:12.5px;font-weight:700;color:#7a6034;line-height:1.5}
+.scTier span{display:block;font-size:28px}
+.scBar{height:10px;background:#eadfcb;border-radius:9px;overflow:hidden;margin-top:12px}
+.scBar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c9a87c,#5f8a7d);transition:width .35s}
+.scFoot{font-size:12.5px;color:var(--ink2);margin-top:9px;line-height:1.6}
+.pts{font-size:11px;font-weight:800;background:#f3ecdf;color:#8a6a35;border-radius:6px;
+  padding:2px 7px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.task.on .pts{background:var(--sage-soft);color:#37675a}
+.blk.pray .blkh b{color:var(--sand)}
+.blk.pray{background:#fdf9f1;border:1px solid #efe3cd;border-radius:12px;padding:10px 12px 4px;margin-top:6px}
+.blk.mine{background:#f6faf8;border:1px solid #dbeae3;border-radius:12px;padding:10px 12px 4px}
+.cRow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f2ece2;font-size:14px}
+.cRow:last-child{border-bottom:0}
+.cRow .g{flex:1;min-width:0}
+.cRow button{background:none;border:0;font-family:inherit;font-size:12.5px;cursor:pointer;padding:3px 6px;color:var(--ink2)}
+.cRow button.d{color:#a04a5e}
+/* summary */
+.sumhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sumhead button{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 12px;
+  font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--ink);white-space:nowrap}
+.sumhead button:disabled{opacity:.3}
+.verdict{border-radius:var(--r);padding:16px;text-align:center;margin:12px 0;border:1px solid}
+.verdict .big{font-size:26px;font-weight:700;display:block;margin:2px 0 4px}
+.verdict.up{background:var(--sage-soft);border-color:#cfe3da;color:#2f6152}
+.verdict.flat{background:var(--amber-soft);border-color:#f0dfc2;color:#7d5117}
+.verdict.down{background:var(--rose-soft);border-color:#eed4dc;color:#8f4f61}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f2ece2}
+.mrow:last-child{border-bottom:0}
+.mrow .lbl{font-size:14px}
+.mrow .val{font-size:15px;font-weight:700;text-align:left;white-space:nowrap}
+.delta{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-inline-start:6px}
+.delta.up{background:var(--sage-soft);color:#2f6152}
+.delta.down{background:var(--rose-soft);color:#8f4f61}
+.delta.same{background:#f0ece5;color:#6b7a75}
+.hbar{display:flex;align-items:center;gap:9px;padding:7px 0}
+.hbar .n{flex:0 0 auto;font-size:13.5px;width:110px}
+.hbar .t{flex:1;height:9px;background:#eee6da;border-radius:9px;overflow:hidden}
+.hbar .t i{display:block;height:100%;border-radius:9px;background:var(--sage)}
+.hbar .c{flex:0 0 auto;font-size:12.5px;color:var(--ink2);width:38px;text-align:left}
+
+</style>
+</head>
+<body>
+<div id="lock" class="lock">
+  <div class="lockbox">
+    <div class="lockico">🤍</div>
+    <h2>منظّم</h2>
+    <p>برنامجك الخاص. اكتبي كلمة السر للدخول.</p>
+    <input type="password" id="pwIn" placeholder="كلمة السر" autocomplete="current-password">
+    <label class="lockrem"><input type="checkbox" id="pwRem" checked><span>تذكّري هذا الجهاز</span></label>
+    <button class="btn p" id="pwGo" style="width:100%;margin-top:12px;padding:12px">دخول</button>
+    <div class="lockerr" id="pwErr"></div>
+  </div>
+</div>
+<div class="wrap" id="app" style="display:none">
+<header>
+  <div class="hi">السلام عليكِ ورحمة الله 🤍</div>
+  <div class="datebar" style="margin-top:6px">
+    <span class="chip" id="dchip"></span>
+    <span class="chip b" id="mchip"></span>
+    <span class="chip r" id="pchip" style="display:none"></span>
+  </div>
+</header>
+<div class="quote" id="qcard">
+  <div class="qk" id="qk"></div>
+  <div class="qt" id="qt"></div>
+  <div class="qs" id="qs"></div>
+  <button class="qbtn" id="qbtn" title="عبارة ثانية">↻ عبارة ثانية</button>
+</div>
+
+<!-- ========== اليوم ========== -->
+<section class="page on" id="p-today">
+  <div id="alerts"></div>
+
+  <div class="card">
+    <div class="ringrow">
+      <div class="ring">
+        <svg width="82" height="82"><circle cx="41" cy="41" r="34" stroke="#eee6da" stroke-width="8" fill="none"/>
+        <circle id="ringc" cx="41" cy="41" r="34" stroke="#5f8a7d" stroke-width="8" fill="none"
+          stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg>
+        <div class="pct" id="ringp">0%</div>
+      </div>
+      <div class="stat">
+        <div><b id="sDone">0/0</b>مهام اليوم</div>
+        <div><b id="sStreak">0</b>أيام متتالية</div>
+        <div><b id="sDay">1</b>يومك في البرنامج</div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn g" id="btnLite">🌙 يوم متعب — الأساسيات فقط</button>
+    </div>
+  </div>
+
+  <div class="card score" id="scoreCard">
+    <div class="scTop">
+      <div>
+        <div class="scLbl">نقاط اليوم</div>
+        <div class="scNum"><span id="scGot">0</span><small> / <span id="scMax">0</span></small></div>
+      </div>
+      <div class="scTier" id="scTier"></div>
+    </div>
+    <div class="scBar"><i id="scBar"></i></div>
+    <div class="scFoot" id="scFoot"></div>
+  </div>
+
+  <div class="card">
+    <h2>مهام اليوم</h2>
+    <div id="tasklist"></div>
+  </div>
+
+  <div class="card">
+    <h2>➕ أضيفي مهمة لك</h2>
+    <p class="muted" style="margin-top:0">أي شي تبين تسوينه اليوم — حددي نقاطه بنفسك حسب صعوبته وأهميته عندك.</p>
+    <label>المهمة</label>
+    <input type="text" id="cTxt" placeholder="مثال: أرتب دولاب الملابس">
+    <div class="row2">
+      <div><label>النقاط</label><input type="number" id="cPts" min="1" max="100" value="5"></div>
+      <div><label>تتكرر؟</label>
+        <select id="cRep"><option value="0">مرة وحدة اليوم</option><option value="1">كل يوم</option></select>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
+      <input type="checkbox" id="cCore" style="width:18px;height:18px;flex:0 0 18px">
+      <span>أساسية (تظهر حتى في وضع «يوم متعب»)</span>
+    </label>
+    <div class="btns">
+      <button class="btn p" id="btnAddC">إضافة المهمة</button>
+      <button class="btn g" id="btnCancelC" style="display:none">إلغاء التعديل</button>
+    </div>
+    <div id="cManage" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <h2>تسجيل سريع</h2>
+    <label>كيف مزاجك الحين؟</label>
+    <div class="mood" id="moodBox">
+      <button data-m="1">😔</button><button data-m="2">😕</button><button data-m="3">😐</button>
+      <button data-m="4">🙂</button><button data-m="5">😊</button>
+    </div>
+    <label>أعراض اليوم (اضغطي على اللي حسيتيه)</label>
+    <div class="tags" id="sympBox"></div>
+    <label>مستوى الطاقة (١ منخفضة – ٥ ممتازة)</label>
+    <input type="range" min="1" max="5" step="1" id="energy" style="padding:0">
+    <label>ملاحظة لليوم (اختياري)</label>
+    <textarea id="note" rows="2" placeholder="أي شي تبين تتذكرينه..."></textarea>
+    <div class="btns"><button class="btn p" id="btnSaveLog">حفظ التسجيل</button></div>
+  </div>
+</section>
+
+<!-- ========== الأسبوع ========== -->
+<section class="page" id="p-week">
+  <div class="card">
+    <h2>هذا الأسبوع</h2>
+    <div class="wk" id="wkGrid"></div>
+    <div class="muted" style="margin-top:12px">النسبة تحت كل يوم = المهام اللي خلّصتيها منه.</div>
+  </div>
+  <div class="card">
+    <h2>إيقاع الأسبوع</h2>
+    <div class="kv"><span>الأحد</span><b>بداية هادئة + تخطيط الأسبوع</b></div>
+    <div class="kv"><span>الاثنين</span><b>يوم الإنجاز الكبير</b></div>
+    <div class="kv"><span>الثلاثاء</span><b>حركة أطول + ترتيب زاوية بالبيت</b></div>
+    <div class="kv"><span>الأربعاء</span><b>يوم اجتماعي / تواصل</b></div>
+    <div class="kv"><span>الخميس</span><b>تخفيف + تجهيز عطلة نهاية الأسبوع</b></div>
+    <div class="kv"><span>الجمعة</span><b>روحانيات + راحة عميقة + سورة الكهف</b></div>
+    <div class="kv"><span>السبت</span><b>تجهيز وجبات الأسبوع + مراجعة أسبوعية</b></div>
+  </div>
+  <div class="card">
+    <h2>المراجعة الأسبوعية (كل سبت)</h2>
+    <label>وش أكثر شي فخورة فيه هالأسبوع؟</label>
+    <textarea id="wr1" rows="2"></textarea>
+    <label>وش الشي اللي استنزف طاقتي؟</label>
+    <textarea id="wr2" rows="2"></textarea>
+    <label>هدف واحد صغير للأسبوع الجاي</label>
+    <textarea id="wr3" rows="2"></textarea>
+    <div class="btns"><button class="btn p" id="btnSaveWk">حفظ المراجعة</button></div>
+  </div>
+</section>
+
+<!-- ========== الدورة ========== -->
+<section class="page" id="p-cycle">
+  <div class="card">
+    <h2>متتبّع الدورة والمزاج</h2>
+    <p class="muted">قلتِ إن تقلب المزاج يبدأ قبل الدورة بـ ١٤ يوم. البرنامج يحسب هذي الفترة تلقائياً ويخفف مهامك فيها ويضيف مهام تهدئة.</p>
+    <label>تاريخ أول يوم من آخر دورة</label>
+    <input type="date" id="cycDate">
+    <div class="row2">
+      <div><label>طول الدورة (يوم)</label><input type="number" id="cycLen" min="21" max="45" value="28"></div>
+      <div><label>عدد أيام النزول</label><input type="number" id="cycBleed" min="2" max="10" value="5"></div>
+    </div>
+    <div class="btns"><button class="btn p" id="btnAddCyc">تسجيل بداية دورة</button></div>
+  </div>
+  <div class="card" id="cycStatus"></div>
+  <div class="card">
+    <h2>خطة الأيام الحساسة (قبل الدورة بـ ١٤ يوم)</h2>
+    <ul class="tight">
+      <li><b>قاعدة النصف:</b> قصّي مهام اليوم للنصف بدون شعور بالذنب — هذا تخطيط، مو كسل.</li>
+      <li><b>لا قرارات كبيرة ولا نقاشات عائلية مصيرية</b> في هالأيام. أجّليها بجملة: «أرجع لك في الموضوع بعد يومين».</li>
+      <li><b>نوم +٣٠ إلى ٦٠ دقيقة</b> — قلة النوم تضاعف حدة المزاج.</li>
+      <li><b>مغنيسيوم من الأكل:</b> شوفان، مكسرات نيّة، بذور اليقطين، سبانخ، شوكولاتة داكنة ٧٠٪ (مربع أو اثنين).</li>
+      <li><b>قللي الكافيين بعد الظهر والملح والسكر السريع</b> — يزيدون الانتفاخ وحدة التقلب.</li>
+      <li><b>حركة لطيفة يومياً</b> ولو ١٠ دقائق — أكثر شي مثبت لتخفيف أعراض ما قبل الدورة.</li>
+      <li><b>تنفّس ٤-٧-٨:</b> شهيق ٤ ثواني، حبس ٧، زفير ٨ — ٤ دورات، مرتين باليوم.</li>
+      <li><b>سجّلي مزاجك مرتين يومياً</b> — لما تشوفين النمط مكتوب، تقل سيطرته عليك.</li>
+      <li><b>جملة تقولينها لنفسك:</b> «هذا هرمون، مو حقيقة عن حياتي. بيمر خلال أيام.»</li>
+    </ul>
+    <p class="small">لو الأعراض شديدة لدرجة تعطّل حياتك أو علاقاتك كل شهر، هذي ممكن تكون «اضطراب ما قبل الطمث المزعج (PMDD)» وله علاج فعّال — تستاهل تنذكر لطبيبتك، مو شي تتحمّلينه بصمت.</p>
+  </div>
+  <div class="card">
+    <h2>سجل الدورات</h2>
+    <div id="cycLog"><p class="muted">ما فيه تسجيلات بعد.</p></div>
+  </div>
+</section>
+
+<!-- ========== القياسات ========== -->
+<section class="page" id="p-track">
+  <div class="card">
+    <h2>الوزن</h2>
+    <div class="row2">
+      <div><label>الوزن (كجم)</label><input type="number" step="0.1" id="wVal" placeholder="126"></div>
+      <div><label>التاريخ</label><input type="date" id="wDate"></div>
+    </div>
+    <div class="btns"><button class="btn p" id="btnAddW">إضافة قياس</button></div>
+    <div id="wChart" style="margin-top:14px"></div>
+    <div id="wStats" class="muted" style="margin-top:8px"></div>
+    <p class="small" style="margin-top:10px">اوزني نفسك <b>مرة واحدة بالأسبوع</b> فقط — صباحاً بعد الحمام وقبل الفطور، نفس اليوم كل أسبوع. الوزن اليومي يتذبذب ويأثر على مزاجك بدون فايدة حقيقية.</p>
+  </div>
+  <div class="card">
+    <h2>هدف واقعي</h2>
+    <p class="muted">من ١٢٦ كجم، الهدف الصحي المثبت علمياً هو <b>٥٪ إلى ١٠٪ من الوزن</b> خلال ٦ أشهر — يعني ٦ إلى ١٢ كجم. هذا القدر لحاله يحسّن ضغط الدم والسكر والمفاصل والطاقة بشكل ملموس.</p>
+    <div class="kv"><span>الهدف الأول (٥٪)</span><b>١١٩٫٧ كجم</b></div>
+    <div class="kv"><span>الهدف الثاني (١٠٪)</span><b>١١٣٫٤ كجم</b></div>
+    <div class="kv"><span>المعدل الآمن</span><b>٠٫٥ كجم بالأسبوع</b></div>
+    <p class="small">لا تحطين رقماً نهائياً بعيداً في بالك. الرقم البعيد يحبط؛ الخطوة الجاية تحرّك.</p>
+  </div>
+  <div class="card">
+    <h2>محيط الساق (متابعة احتباس السوائل)</h2>
+    <p class="muted">هذا أدق مقياس لتقدّمك مع الانتفاخ من الميزان. قيسي <b>مساءً</b> (وقت ذروة الانتفاخ)، نفس المكان بالضبط كل مرة، مرة أو مرتين بالأسبوع.</p>
+    <div class="row2">
+      <div><label>محيط السمانة (سم)</label><input type="number" step="0.5" id="lCalf" placeholder="مثال ٤٨"></div>
+      <div><label>محيط الكاحل (سم)</label><input type="number" step="0.5" id="lAnk" placeholder="مثال ٢٦"></div>
+    </div>
+    <label>التاريخ</label><input type="date" id="lDate">
+    <div class="btns"><button class="btn p" id="btnAddL">إضافة قياس</button></div>
+    <div id="lLog" style="margin-top:12px"></div>
+    <p class="small" style="margin-top:8px"><b>وين تقيسين بالضبط؟</b> السمانة: أعرض نقطة بالساق. الكاحل: فوق عظمة الكاحل بإصبعين. حطي علامة بسيطة أو احفظي المسافة من الأرض عشان يكون نفس المكان كل مرة.</p>
+  </div>
+
+  <div class="card">
+    <h2>سجل الأعراض</h2>
+    <div id="sympLog"></div>
+  </div>
+</section>
+
+<!-- ========== الخطة ========== -->
+<section class="page" id="p-plan">
+  <div class="banner sage"><b>الفكرة الأساسية للبرنامج</b>
+  ثلاث كتل طاقة باليوم، وراحة مبرمَجة <i>قبل</i> ما تتعبين مو بعدها. مع التصلب اللويحي، الراحة الوقائية أفضل بكثير من محاولة اللحاق بنفسك بعد الانهيار.</div>
+
+  <div class="card">
+    <h2>خطة الحركة — ١٢ أسبوع (صديقة للركبة والظهر)</h2>
+    <p class="muted">كل التمارين بدون قفز، بدون جري، وبدون سكوات عميق. لو حسيتِ ألم حاد بالركبة أو الظهر — توقفي، مو «تحمّلي».</p>
+    <table><thead><tr><th>الأسابيع</th><th>المشي</th><th>تمارين القوة/المرونة</th></tr></thead><tbody>
+      <tr><td>١–٢</td><td>١٠ دقائق × ٥ أيام</td><td>تمارين الكرسي ٨ دقائق × ٣ أيام</td></tr>
+      <tr><td>٣–٤</td><td>١٥ دقيقة × ٥ أيام</td><td>تمارين الكرسي ١٢ دقيقة × ٣ أيام</td></tr>
+      <tr><td>٥–٦</td><td>٢٠ دقيقة × ٥ أيام</td><td>+ شريط مطاطي خفيف × ٣ أيام</td></tr>
+      <tr><td>٧–٨</td><td>٢٥ دقيقة × ٥ أيام</td><td>+ توازن ودعم المخيخ × ٤ أيام</td></tr>
+      <tr><td>٩–١٠</td><td>٣٠ دقيقة × ٥ أيام</td><td>قوة كاملة ٢٠ دقيقة × ٣ أيام</td></tr>
+      <tr><td>١١–١٢</td><td>٣٠–٤٠ دقيقة × ٥ أيام</td><td>قوة + مرونة ٢٥ دقيقة × ٣ أيام</td></tr>
+    </tbody></table>
+    <p class="small">إذا أسبوع كان صعب — كرريه بدل ما تقفزين للي بعده. التدرّج البطيء الثابت هو اللي يوصل.</p>
+
+    <details><summary>تمارين الكرسي (١٢ دقيقة) — الشرح</summary>
+      <ul class="tight">
+        <li><b>مسير جالس:</b> ارفعي ركبة ثم الثانية بالتناوب — ٢ دقيقة.</li>
+        <li><b>مدّ الركبة:</b> جالسة، افردي ساق للأمام واثبتي ٣ ثواني — ١٢ مرة لكل رجل.</li>
+        <li><b>الوقوف من الكرسي:</b> قومي واقعدي بدون استخدام اليدين إذا تقدرين — ٨ إلى ١٢ مرة. (أقوى تمرين لركبتك وأسهل حياة يومية)</li>
+        <li><b>ضغط الحائط:</b> واقفة مقابل الجدار، ادفعي جسمك — ١٠ إلى ١٥ مرة.</li>
+        <li><b>رفع الكعب:</b> ممسكة بالكرسي، ارتفعي على أطراف أصابعك — ١٥ مرة.</li>
+        <li><b>شدّ لوحي الكتف:</b> اسحبي كتفيك للخلف واثبتي ٥ ثواني — ١٠ مرات. (يخفف تكسّر أعلى الظهر)</li>
+        <li><b>تمدد أوتار الركبة والظهر:</b> ٣٠ ثانية لكل جهة، برفق بدون نطّ.</li>
+      </ul>
+    </details>
+
+    <details><summary>تمارين التوازن (مهمة لك تحديداً)</summary>
+      <p class="small">وجود آفات بالمخيخ يعني منطقة التوازن. تمارين التوازن هي أفضل استثمار وقائي تقدرين تسوينه من الآن — وأنتِ بلا أعراض، وهذا أفضل وقت.</p>
+      <ul class="tight">
+        <li><b>وقوف مع دعم:</b> ممسكة بحافة المغسلة، وقفي على رجل وحدة ١٠ إلى ٢٠ ثانية — ٣ مرات لكل رجل.</li>
+        <li><b>مشي الخط:</b> امشي على خط مستقيم كعب-إصبع بجانب الجدار — ١٠ خطوات × ٣.</li>
+        <li><b>نقل الوزن:</b> واقفة، ميلي الوزن يمين ويسار ببطء — ١٠ مرات.</li>
+        <li>دائماً بقرب جدار أو كرسي. السلامة أولاً.</li>
+      </ul>
+    </details>
+
+    <details><summary>بديل المشي في حرّ الكويت 🌡️</summary>
+      <p class="small">الحرارة العالية ترفع حرارة جسمك وتقدر تفاقم أعراض التصلب اللويحي مؤقتاً (تُسمى ظاهرة أوتهوف) — الأعراض ترجع تخف لما تبردين، لكن ما فيه داعي تمرين نفسك فيها.</p>
+      <ul class="tight">
+        <li>امشي <b>داخل البيت</b> — دورات في الصالة أو الممر، أو مشي بالمكان أمام التلفزيون.</li>
+        <li>أو <b>بعد المغرب</b> في مكان مكيّف: مجمّع تجاري، أو ممشى مغطى.</li>
+        <li><b>دش فاتر قبل</b> التمرين مو بعده — يخفض حرارة جسمك مسبقاً.</li>
+        <li>زجاجة ماء باردة معك دائماً، وفوطة مبلولة على الرقبة.</li>
+        <li>تجنبي الساونا والجاكوزي والدش الحار الطويل.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>جهاز الاهتزاز — وش يسوي فعلاً؟ 📳</h2>
+    <p class="muted">سألتِ إذا مفيد. الجواب الصادق: <b>مفيد لك، بس مو للسبب اللي ينباع فيه.</b> خلينا نفصّل بصراحة عشان تعرفين وش تتوقعين.</p>
+
+    <h3>✅ فيه دليل جيد — التوازن والحركة</h3>
+    <p class="small">دراسات على مرضى التصلب اللويحي أظهرت تحسّن في دقة التحكم بالكاحل، واختبار «قومي وامشي»، وجودة الحياة، بعد ٦ أسابيع بمعدل ٢ إلى ٣ مرات أسبوعياً. <b>وهذا بالذات يهمك</b> لأن آفاتك بالمخيخ — منطقة التوازن. ومراجعة كوكرين وصفت الأدلة بأنها ما زالت محدودة الجودة، فخذيها كفائدة إضافية جيدة، مو علاج.</p>
+
+    <h3>🟡 الدليل مبدئي — الجهاز اللمفاوي</h3>
+    <p class="small">الآلية <b>منطقية</b>: الجهاز اللمفاوي ما عنده مضخة مثل القلب — اللمف يتحرك بانقباض العضلات والتنفس والحركة فقط. الاهتزاز يسبب انقباضات عضلية سريعة، وثبت أنه يزيد تدفق الدم بالجلد. لكن لحد الآن أغلب الأبحاث على الحيوانات أو دراسات صغيرة (مثل دراسة على الوذمة الشحمية مع التصريف اللمفي اليدوي). <b>ما فيه دراسة قوية تثبت إنه يعالج احتباس السوائل العام.</b></p>
+    <p class="small"><b>الخلاصة:</b> استخدميه كجزء من روتينك — آمن، ويحرّك عضلاتك وأنتِ واقفة، ويساعد توازنك. بس لا تعتمدين عليه لوحده للانتفاخ. الأشياء اللي تحت (رفع الرجلين، الملح، الحركة، الضغط) أقوى منه بمراحل للسوائل.</p>
+
+    <h3>📋 بروتوكولك المتدرّج</h3>
+    <table><thead><tr><th>الأسابيع</th><th>المدة</th><th>التكرار</th><th>التردد</th></tr></thead><tbody>
+      <tr><td>١–٢</td><td>٥ دقائق</td><td>٣ مرات/أسبوع</td><td>منخفض (١٥–٢٠ هرتز)</td></tr>
+      <tr><td>٣–٤</td><td>٨ دقائق</td><td>٤ مرات/أسبوع</td><td>منخفض</td></tr>
+      <tr><td>٥–٨</td><td>١٠ دقائق</td><td>٥ مرات/أسبوع</td><td>منخفض + دقيقتين متوسط</td></tr>
+      <tr><td>٩+</td><td>١٢–١٥ دقيقة</td><td>٥ مرات/أسبوع</td><td>منخفض للسوائل + ٢٥ هرتز للتوازن</td></tr>
+    </tbody></table>
+
+    <details><summary>الوقفة الصحيحة (مهمة جداً لظهرك وركبك)</summary>
+      <ul class="tight">
+        <li><b>ركبك مثنية قليلاً دائماً</b> — لا تقفلينها أبداً. الركبة المقفولة تنقل الاهتزاز مباشرة للظهر والرقبة.</li>
+        <li><b>امسكي المقبض</b> طول الوقت، خصوصاً أول أسبوعين.</li>
+        <li>القدمين بعرض الحوض، الوزن على مقدمة القدم شوي.</li>
+        <li>البطن مشدودة بلطف، الظهر مستقيم مو مقوّس.</li>
+        <li>تنفّسي بعمق وأنتِ واقفة — التنفس العميق نفسه يحرّك اللمف.</li>
+        <li>حافية أو جوارب رفيعة (بدون حذاء) عشان تحسّين التوازن.</li>
+      </ul>
+    </details>
+
+    <details><summary>⚠️ متى توقفين فوراً — يخصك أنتِ</summary>
+      <ul class="tight">
+        <li><b>دوخة أو دوار</b> — أهم تحذير لك بسبب آفات المخيخ. لو حسيتِ دوخة، انزلي واجلسي فوراً وقصّري المدة المرة الجاية.</li>
+        <li><b>زيادة ألم الظهر</b> — في دراسة التصلب اللويحي انسحبت مشاركة بسبب ألم ظهر. قصّري المدة والتردد، ولو استمر أوقفي وراجعي.</li>
+        <li>زيادة التنميل أو خدر جديد.</li>
+        <li>صداع أو غثيان بعد الجلسة.</li>
+      </ul>
+      <p class="small"><b>لا تستخدمينه إذا:</b> عندك جلطة أو اشتباه جلطة بالساق، عملية حديثة، فتق، حصى كلى أو مرارة، منظّم ضربات قلب، هشاشة عظام شديدة، التهاب مفصل حاد، أو حمل. <b>واسألي طبيبك أول</b> إذا كان احتباس السوائل عندك مرتبط بالقلب أو الكلى.</p>
+    </details>
+
+    <details><summary>أفضل وقت لاستخدامه</summary>
+      <ul class="tight">
+        <li><b>المساء</b> (بعد العصر / قبل العشاء) — وقت ذروة تجمّع السوائل بالساقين، فالفائدة أوضح.</li>
+        <li><b>مباشرة قبل</b> جلسة رفع الرجلين — الترتيب المثالي: جهاز ← رفع رجلين ← دش فاتر.</li>
+        <li><b>مو قبل النوم بساعتين</b> — منبّه ويأخر نومك.</li>
+        <li>مو على معدة ممتلئة مباشرة — انتظري ساعة بعد الأكل.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>احتباس السوائل — البروتوكول الكامل 💧</h2>
+    <div class="banner amber" style="margin:0 0 12px"><b>أول شي وأهم شي</b>
+    احتباس سوائل «كبير» بالجسم ما ينفع نتعامل معه كمشكلة نمط حياة بس — لازم يُعرف <b>سببه</b>. أسبابه الشائعة: قصور وريدي، خمول الغدة الدرقية، مشاكل بالكلى أو القلب أو الكبد، نقص بروتين/ألبومين، أو أثر جانبي لدواء. اطلبي من طبيبك: <b>وظائف كلى، وظائف كبد وألبومين، الغدة الدرقية (TSH)، تحليل بول للبروتين، وفحص القلب إذا فيه ضيق نفس</b>. الجهاز والروتين مساعدين، مو بديل عن هذا الفحص.</div>
+
+    <h3>الأقوى تأثيراً (ابدئي من هنا)</h3>
+    <ul class="tight">
+      <li><b>رفع الرجلين فوق مستوى القلب ١٥–٢٠ دقيقة</b> — استلقي وحطي مخدتين تحت رجولك بحيث تكون أعلى من صدرك. الجاذبية أقوى مساعد مجاني عندك. مرتين باليوم إذا تقدرين.</li>
+      <li><b>مضخة الكاحل:</b> جالسة أو مستلقية، حرّكي كاحلك فوق وتحت ٢٠ مرة، ثم دوّريه ١٠ مرات لكل جهة. كررريها <b>كل ساعة</b> — خصوصاً بالدوام وأنتِ جالسة. هذي هي مضخة اللمف الحقيقية.</li>
+      <li><b>لا تجلسين ولا تقفين أكثر من ساعة متواصلة.</b> الحركة كل ٤٥–٦٠ دقيقة ولو دقيقتين.</li>
+      <li><b>جوارب ضاغطة طبية</b> — من أكثر الأشياء إثباتاً للانتفاخ. البسيها <b>الصباح قبل ما تنزلين رجولك من السرير</b> (قبل ما ينتفخون) واخلعيها بالليل. اسألي طبيبك عن درجة الضغط المناسبة قبل ما تشترين.</li>
+      <li><b>المشي</b> — كل خطوة انقباضة لعضلة السمانة، وهي «القلب الثاني» اللي يرجّع السوائل من رجولك.</li>
+    </ul>
+
+    <h3>الأكل والشرب</h3>
+    <ul class="tight">
+      <li><b>الملح هو العدو الأول.</b> ركزي على المخفي مو الملاحة: المعلبات، المخللات، الشيبس، الجبن المطبوخ، المرقة والمكعبات، الصلصات الجاهزة، الخبز الجاهز، الوجبات السريعة، اللانشون. هذي تحبس السوائل أكثر من الملح اللي تحطينه بيدك بكثير.</li>
+      <li><b>اشربي ماء أكثر مو أقل.</b> شعور «أشرب أقل عشان ما أحتبس» خطأ شائع — قلة الماء تخلي جسمك يحتفظ بالسوائل أكثر. ٢ إلى ٢٫٥ لتر.</li>
+      <li><b>بروتين كافي</b> — نقص البروتين بالدم يسرّب السوائل للأنسجة. بروتين مع كل وجبة.</li>
+      <li><b>بوتاسيوم</b> يوازن الصوديوم: موز، بطاطا حلوة، سبانخ، طماطم، أفوكادو، لبن، عدس.</li>
+      <li>مشروبات مثل النعناع والبقدونس والشاي الأخضر مدرّة خفيفة وما تضر — بس لا تتوقعين منها معجزة، ولا تاخذين حبوب مدرّة للبول بدون وصفة أبداً.</li>
+    </ul>
+
+    <h3>عادات يومية</h3>
+    <ul class="tight">
+      <li><b>ارفعي طرف السرير من ناحية الرجول</b> ٨–١٠ سم (كتاب سميك تحت القاعدة) — يشتغل معك ٧ ساعات وأنتِ نايمة.</li>
+      <li><b>دش فاتر مايل للبارد على الساقين</b> بنهاية الاستحمام — يقبّض الأوعية ويقلل الانتفاخ (وآمن ومفيد لك مع التصلب اللويحي).</li>
+      <li><b>تدليك من الأسفل للأعلى</b> — من الكاحل باتجاه الركبة، ضغط خفيف جداً، ٥ دقائق. الاتجاه مهم: دايماً باتجاه القلب.</li>
+      <li><b>تجنبي الجوارب أو الملابس الضيقة عند الركبة أو الفخذ</b> — تسدّ المسار وتزيد التجمّع تحتها.</li>
+      <li><b>الحرارة تزيد الانتفاخ</b> — فائدة مزدوجة لك: نفس نصيحة تجنّب الحر تخدم التصلب اللويحي والسوائل.</li>
+      <li><b>قيسي محيط ساقك أسبوعياً</b> من صفحة القياسات — الميزان ما يفرّق بين دهن وسوائل، والشريط يفرّق.</li>
+    </ul>
+    <p class="small" style="margin-top:10px"><b>راجعي الطوارئ فوراً</b> لو صار انتفاخ مفاجئ في <b>رجل وحدة</b> مع احمرار أو سخونة أو ألم (احتمال جلطة)، أو انتفاخ مع ضيق نفس أو ألم صدر.</p>
+  </div>
+
+  <div class="card">
+    <h2>الأكل — بدون رجيم قاسي</h2>
+    <p class="muted">الرجيم القاسي مع التصلب اللويحي والتعب = وصفة انهيار وارتداد. الهدف تغييرات تقدرين تكملينها سنين.</p>
+    <ul class="tight">
+      <li><b>طريقة الطبق:</b> نص الطبق خضار، ربع بروتين (دجاج/سمك/لحم/بقوليات)، ربع نشويات (رز/خبز/بطاطا).</li>
+      <li><b>بروتين مع كل وجبة</b> — خصوصاً الفطور. يقلل الجوع والقرمشة بين الوجبات بشكل واضح.</li>
+      <li><b>٢ إلى ٢٫٥ لتر ماء يومياً</b> — الجفاف يزيد التعب والتنميل ويخربط التركيز.</li>
+      <li><b>لا تحذفين وجبة.</b> حذف الوجبات مع التصلب اللويحي يهبط طاقتك ويزيد التقلب المزاجي.</li>
+      <li><b>سمك دهني مرتين بالأسبوع</b> (سلمون، سردين، هامور) — أوميغا ٣ مفيد للأعصاب والمزاج.</li>
+      <li><b>قللي الأطعمة فائقة المعالجة والمقليات والمشروبات المحلاة</b> — بالتدريج، شي واحد كل أسبوعين.</li>
+      <li><b>فيتامين د:</b> مستواه غالباً منخفض في المنطقة، وله علاقة مباشرة بالتصلب اللويحي. اطلبي فحصه ولا تاخذين جرعة إلا بوصفة الطبيب.</li>
+      <li><b>قاعدة العشاء:</b> آخر وجبة قبل النوم بـ ٣ ساعات — يحسّن جودة نومك وبالتالي تعب الاستيقاظ.</li>
+      <li><b>لا تمنعين شي منعاً تاماً.</b> الحرمان المطلق يولّد نوبة أكل. خصصي وجبة حرة أسبوعياً بوعي.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>التعب عند الاستيقاظ — بروتوكول الصباح</h2>
+    <p class="muted">التعب الصباحي في التصلب اللويحي مو كسل ولا قلة نوم بس؛ له تعامل خاص:</p>
+    <ul class="tight">
+      <li><b>وقت استيقاظ ثابت</b> كل يوم بما فيها العطلة (± ساعة كحد أقصى). الثبات أهم من عدد الساعات.</li>
+      <li><b>كوب ماء كامل قبل ما تقومين من السرير</b> — الجفاف الليلي سبب رئيسي لثقل الصباح.</li>
+      <li><b>٣ دقائق تمدد وأنتِ بالسرير</b> قبل النهوض: مدّي رجولك، لفّي كاحلك، شدّي ظهرك برفق. يقلل إحساس تكسّر الجسم بشكل ملحوظ.</li>
+      <li><b>ضوء طبيعي خلال أول ٣٠ دقيقة</b> — افتحي الستارة، اجلسي جنب الشباك ١٠ دقائق. يضبط ساعتك البيولوجية.</li>
+      <li><b>دش فاتر مايل للبارد</b> ٣٠ ثانية بالنهاية — منبّه قوي وآمن مع التصلب اللويحي.</li>
+      <li><b>لا جوال أول ٢٠ دقيقة.</b> الأخبار والرسائل تستهلك طاقة ذهنية أنتِ محتاجتها لليوم.</li>
+      <li><b>الكافيين:</b> فنجان أو اثنين قبل الساعة ٢ ظهراً فقط. بعدها يخرب نومك ويعيد الدورة.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>توزيع الطاقة — قاعدة الملاعق</h2>
+    <p class="muted">تخيلي عندك ١٢ «ملعقة طاقة» باليوم. كل مهمة تاخذ ملعقة أو أكثر. لما تخلص — تخلص، ولو استلفتِ من بكرة تدفعين الثمن يومين.</p>
+    <ul class="tight">
+      <li><b>قاعدة الـ ٥٠٪:</b> توقفي عن النشاط وأنتِ لسّه عندك طاقة، مو لما تنهارين.</li>
+      <li><b>وزّعي المهام الثقيلة</b> على أيام الأسبوع بدل ما تتكدّس بيوم واحد.</li>
+      <li><b>اجلسي وأنتِ تشتغلين</b> كل ما أمكن: كرسي بالمطبخ أثناء تقطيع الخضار، جالسة وأنتِ تطوين الغسيل.</li>
+      <li><b>راحة مبرمجة ٢٠ إلى ٣٠ دقيقة بعد الظهر</b> — مو نوم عميق، بس استلقاء بغرفة مظلمة باردة. هذي مهمة رسمية بالبرنامج مو رفاهية.</li>
+      <li><b>قولي «لا» بدون شرح.</b> «ما أقدر اليوم» جملة كاملة.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>الصحة النفسية والحدود داخل البيت</h2>
+    <ul class="tight">
+      <li><b>٣٠ دقيقة «وقتي» يومياً</b> — باب مغلق، بدون طلبات ولا شرح. عرّفي أهلك عليها كأمر ثابت مو مزاج.</li>
+      <li><b>٣ أسطر امتنان</b> كل صباح — من أكثر التمارين المثبتة أثراً على المزاج، وأرخصها.</li>
+      <li><b>تفريغ ذهني قبل النوم:</b> اكتبي كل اللي بذهنك بورقة ٥ دقائق. ينام معك أخف.</li>
+      <li><b>علاقة اجتماعية وحدة أسبوعياً</b> على الأقل خارج البيت والشغل — صديقة، نادي كتاب، حلقة قرآن، دورة.</li>
+      <li><b>لا تقارنين مسارك بمسار غيرك.</b> عمرك ٤١ وأنتِ في مرحلة بناء، مو تعويض.</li>
+      <li><b>الشعور بالذنب تجاه أهلك مو مقياس محبة.</b> تقدرين تحبين وتساعدين وأنتِ تحمين طاقتك.</li>
+      <li><b>لو استمر انخفاض المزاج أسبوعين متواصلين</b> بدون علاقة بالدورة — هذا وقت تكلمين فيه مختص، مو وقت تصبرين فيه أكثر.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>الجانب الروحي</h2>
+    <ul class="tight">
+      <li>الصلوات الخمس في وقتها — العمود الفقري لإيقاع يومك كله.</li>
+      <li>أذكار الصباح بعد الفجر، وأذكار المساء بعد العصر.</li>
+      <li>ورد قرآن يومي: صفحة إلى صفحتين — الثبات أهم من الكمية.</li>
+      <li>سورة الكهف يوم الجمعة.</li>
+      <li>دعاء بلسانك، بلهجتك، بدون صيغة محفوظة — خصوصاً بالأيام الثقيلة.</li>
+      <li>الاستغفار وأنتِ تمشين أو ترتبين — يحوّل المهمة العادية لعبادة.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>متابعة طبية — لا تنسينها</h2>
+    <ul class="tight">
+      <li><b>موعد طبيب الأعصاب</b> ومناقشة: خطة المتابعة، وهل يُنصح ببدء علاج معدّل للمرض من الآن.</li>
+      <li><b>رنين مغناطيسي للمتابعة</b> حسب ما يحدد طبيبك — الجدول المعتاد كل ٦ إلى ١٢ شهر بالبداية.</li>
+      <li><b>فحوصات:</b> فيتامين د، ب١٢، الغدة الدرقية، الحديد، السكر التراكمي، الدهون.</li>
+      <li><b>سجّلي كل نوبة تنميل</b> (متى، وين، كم استمرت، وش سبقها) — هذا السجل ذهب بيد طبيبك.</li>
+      <li>لو صار <b>عرض جديد استمر أكثر من ٢٤ ساعة</b> (ضعف، دوخة، تغير بالرؤية، مشكلة توازن) — راجعي فوراً ولا تنتظرين الموعد.</li>
+    </ul>
+    <p class="small" style="margin-top:10px">هذا البرنامج تنظيم لنمط حياتك، وما يغني عن رأي طبيبك. أي دواء أو مكمّل أو تغيير كبير بالأكل — راجعيه معه أول.</p>
+  </div>
+</section>
+
+<!-- ========== الملخص الأسبوعي ========== -->
+<section class="page" id="p-sum">
+  <div class="card">
+    <div class="sumhead">
+      <button id="sPrev">أسبوع سابق</button>
+      <div style="text-align:center;flex:1">
+        <div style="font-size:15px;font-weight:700" id="sTitle"></div>
+        <div class="muted" style="font-size:12.5px" id="sRange"></div>
+      </div>
+      <button id="sNext">أسبوع تالٍ</button>
+    </div>
+  </div>
+  <div id="sVerdict"></div>
+  <div class="card">
+    <h2>الالتزام بالمهام</h2>
+    <div id="sTasks"></div>
+  </div>
+  <div class="card">
+    <h2>وش سويتِ فعلاً هالأسبوع</h2>
+    <p class="muted" style="margin-top:0">عدد الأيام اللي خلّصتِ فيها كل عادة، من أصل أيام الأسبوع.</p>
+    <div id="sHabits"></div>
+  </div>
+  <div class="card">
+    <h2>وش أدخلتِ من قياسات</h2>
+    <div id="sEntries"></div>
+  </div>
+  <div class="card">
+    <h2>المزاج والطاقة والأعراض</h2>
+    <div id="sMood"></div>
+  </div>
+  <div class="card">
+    <h2>توصية الأسبوع الجاي</h2>
+    <div id="sAdvice"></div>
+  </div>
+</section>
+
+<!-- ========== الإعدادات ========== -->
+<section class="page" id="p-set">
+  <div class="card">
+    <h2>الإعدادات</h2>
+    <label>الوضع الحالي</label>
+    <select id="modeSel">
+      <option value="auto">تلقائي (حسب التاريخ واليوم)</option>
+      <option value="vac">إجازة صيفية</option>
+      <option value="work">يوم دوام</option>
+      <option value="off">يوم عطلة</option>
+    </select>
+    <div class="row2">
+      <div><label>بداية الإجازة الصيفية</label><input type="date" id="vacS"></div>
+      <div><label>نهاية الإجازة</label><input type="date" id="vacE"></div>
+    </div>
+    <div class="row2">
+      <div><label>الاستيقاظ بأيام الدوام</label><input type="time" id="wkWake" value="05:00"></div>
+      <div><label>الاستيقاظ بالإجازة</label><input type="time" id="vcWake" value="07:00"></div>
+    </div>
+    <div class="btns"><button class="btn p" id="btnSaveSet">حفظ الإعدادات</button></div>
+  </div>
+  <div class="card">
+    <h2>نظام النقاط</h2>
+    <p class="muted" style="margin-top:0">غيّري قيمة النقاط بما يناسبك. الصلوات لها أعلى قيمة لأنها أساس يومك.</p>
+    <div class="row2">
+      <div><label>الصلاة الواحدة</label><input type="number" id="ptPray" min="1" max="100"></div>
+      <div><label>مهمة أساسية</label><input type="number" id="ptCore" min="1" max="100"></div>
+    </div>
+    <div class="row2">
+      <div><label>مهمة عادية</label><input type="number" id="ptNorm" min="1" max="100"></div>
+      <div><label>النقاط الافتراضية لمهامك</label><input type="number" id="ptCustom" min="1" max="100"></div>
+    </div>
+    <div class="btns"><button class="btn p" id="btnSavePts">حفظ النقاط</button></div>
+    <p class="small" style="margin-top:10px">نقاط كل مهمة تضيفينها بنفسك تحددينها وقت الإضافة، وتقدرين تعدّلينها بعدين من صفحة «اليوم».</p>
+  </div>
+  <div class="card">
+    <h2>كلمة السر 🔒</h2>
+    <label>كلمة السر الحالية</label>
+    <input type="password" id="pwOld" placeholder="لتأكيد التغيير">
+    <div class="row2">
+      <div><label>كلمة سر جديدة</label><input type="password" id="pwNew"></div>
+      <div><label>تأكيدها</label><input type="password" id="pwNew2"></div>
+    </div>
+    <div class="btns">
+      <button class="btn p" id="btnPwSave">تغيير كلمة السر</button>
+      <button class="btn g" id="btnLockNow">🔒 اقفلي الآن</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer">
+      <input type="checkbox" id="pwOn" style="width:18px;height:18px;flex:0 0 18px">
+      <span>تفعيل قفل الدخول</span>
+    </label>
+    <div class="banner amber" style="margin-top:14px"><b>افهمي حدود هذا القفل</b>
+    هذا القفل يمنع أي أحد يمسك جهازك من يفتح البرنامج بسهولة — وهذا مفيد. بس لو نشرتِ البرنامج على رابط عام بالإنترنت، القفل <b>ما يحمي بياناتك من شخص يعرف بالتقنية</b>، لأن كلمة السر تكون داخل الملف نفسه. للخصوصية الكاملة، خلّي الرابط سرّي بينك وبين نفسك، ولا تحطينه بأي مكان عام.</div>
+  </div>
+
+  <div class="card">
+    <h2>نسخة احتياطية</h2>
+    <p class="muted">بياناتك محفوظة داخل جهازك فقط — ما تروح لأي مكان. احفظي نسخة كل فترة لو غيّرتِ الجهاز.</p>
+    <div class="btns">
+      <button class="btn g" id="btnExp">⬇︎ تنزيل نسخة</button>
+      <button class="btn g" id="btnImp">⬆︎ استرجاع نسخة</button>
+      <input type="file" id="fileImp" accept="application/json" style="display:none">
+    </div>
+  </div>
+  <div class="card">
+    <h2>كيف تضيفينه لشاشة الهاتف؟</h2>
+    <details><summary>آيفون (Safari)</summary>
+      <ol class="tight"><li>افتحي الملف بمتصفح Safari.</li><li>اضغطي زر المشاركة ⬆︎ تحت.</li><li>اختاري «إضافة إلى الشاشة الرئيسية».</li><li>بيصير أيقونة مثل أي تطبيق.</li></ol>
+      <p class="small">ملاحظة: احفظي الملف في تطبيق «الملفات» أول، وافتحيه منه.</p>
+    </details>
+    <details><summary>أندرويد (Chrome)</summary>
+      <ol class="tight"><li>افتحي الملف بمتصفح Chrome.</li><li>اضغطي القائمة ⋮ فوق يمين.</li><li>اختاري «إضافة إلى الشاشة الرئيسية».</li></ol>
+    </details>
+    <p class="small">يشتغل بدون إنترنت تماماً، وتقدمك محفوظ بالجهاز.</p>
+  </div>
+  <div class="card">
+    <h2>إعادة ضبط</h2>
+    <div class="btns"><button class="btn g" id="btnReset" style="color:#a04a5e">مسح كل البيانات</button></div>
+  </div>
+</section>
+</div>
+
+<nav><div class="navin">
+  <button class="navb on" data-p="today"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 6-6"/><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4"/></svg>اليوم</button>
+  <button class="navb" data-p="week"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M9 10v11M15 10v11"/></svg>الأسبوع</button>
+  <button class="navb" data-p="cycle"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg>الدورة</button>
+  <button class="navb" data-p="track"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>القياسات</button>
+  <button class="navb" data-p="plan"><svg viewBox="0 0 24 24"><path d="M5 4h11l4 4v12a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M15 4v5h5M8 13h8M8 17h5"/></svg>الخطة</button>
+  <button class="navb" data-p="sum"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16V9M12 16V5M17 16v-4"/></svg>الملخص</button>
+  <button class="navb" data-p="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1A1.6 1.6 0 006.6 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003 15a2 2 0 010-4 1.6 1.6 0 001.7-1.1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 009 4.6 2 2 0 0111 3a2 2 0 012 2 1.6 1.6 0 001.1 1.7 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00.3 1.8 2 2 0 010 4z"/></svg>إعدادات</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- تخزين آمن ---------- */
+var mem={};
+var store={
+  get:function(k){try{return localStorage.getItem(k);}catch(e){return (k in mem)?mem[k]:null;}},
+  set:function(k,v){try{localStorage.setItem(k,v);}catch(e){mem[k]=v;}},
+  del:function(k){try{localStorage.removeItem(k);}catch(e){delete mem[k];}}
+};
+var KEY='munazzim_v1', UKEY='munazzim_unlock';
+function hash(str){
+  var h=5381,i;
+  str=String(str);
+  for(i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  var g=7919,j;
+  for(j=0;j<str.length;j++)g=((g*31)+str.charCodeAt(j)*(j+1))>>>0;
+  return h.toString(36)+'-'+g.toString(36);
+}
+var S=null;
+function defState(){return{
+  start:iso(new Date()),
+  tasks:{}, logs:{}, cycles:[], weights:[], legs:[], weekly:{}, customList:[],
+  set:{mode:'auto',vacS:'2026-07-08',vacE:'2026-09-12',wkWake:'05:00',vcWake:'07:00',cycLen:28,cycBleed:5,ptPray:10,ptCore:3,ptNorm:2,ptCustom:5,pw:hash('Moon85'),pwOn:true}
+};}
+function load(){try{var r=store.get(KEY);S=r?JSON.parse(r):defState();}catch(e){S=defState();}
+  var d=defState();for(var k in d){if(!(k in S))S[k]=d[k];}
+  for(var k2 in d.set){if(!(k2 in S.set))S.set[k2]=d.set[k2];}}
+function save(){store.set(KEY,JSON.stringify(S));}
+
+/* ---------- تواريخ ---------- */
+function iso(d){var m=d.getMonth()+1,y=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(y<10?'0':'')+y;}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+function addD(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function diffD(a,b){return Math.round((pd(iso(a))-pd(iso(b)))/86400000);}
+var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fmtAr(d){return DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();}
+function hijri(d){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d);}catch(e){return '';}}
+var TODAY=new Date();
+
+/* ---------- تحديد وضع اليوم ---------- */
+function modeOf(d){
+  if(S.set.mode!=='auto')return S.set.mode;
+  var y=d.getFullYear();
+  var vs=pd(S.set.vacS), ve=pd(S.set.vacE);
+  vs.setFullYear(y); ve.setFullYear(y);
+  var t=pd(iso(d));
+  if(t>=vs&&t<=ve) return 'vac';
+  var w=d.getDay();
+  return (w>=0&&w<=4)?'work':'off';
+}
+var MODEN={vac:'إجازة صيفية',work:'يوم دوام',off:'يوم عطلة'};
+
+/* ---------- الدورة ---------- */
+function cycInfo(d){
+  if(!S.cycles.length)return{phase:'none'};
+  var srt=S.cycles.slice().sort();
+  var last=null;
+  for(var i=0;i<srt.length;i++){if(pd(srt[i])<=pd(iso(d)))last=srt[i];}
+  if(!last)return{phase:'none'};
+  var L=+S.set.cycLen||28, B=+S.set.cycBleed||5;
+  var day=diffD(d,pd(last))+1;
+  var next=addD(pd(last),L);
+  var toNext=diffD(next,d);
+  var ph='follicular';
+  if(day<=B)ph='period';
+  else if(toNext<=14&&toNext>=0)ph='pms';
+  else if(toNext<0)ph='late';
+  return{phase:ph,day:day,next:next,toNext:toNext,last:last};
+}
+
+
+/* ---------- عبارات تشجيعية ---------- */
+var QUOTES=[
+/* ===== القرآن الكريم ===== */
+{k:'من القرآن الكريم',t:'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا',s:'سورة الطلاق ٢'},
+{k:'من القرآن الكريم',t:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا · إِنَّ مَعَ الْعُسْرِ يُسْرًا',s:'سورة الشرح ٥–٦'},
+{k:'من القرآن الكريم',t:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',s:'سورة البقرة ٢٨٦'},
+{k:'من القرآن الكريم',t:'وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ · وَأَنَّ سَعْيَهُ سَوْفَ يُرَىٰ',s:'سورة النجم ٣٩–٤٠'},
+{k:'من القرآن الكريم',t:'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',s:'سورة الرعد ٢٨'},
+{k:'من القرآن الكريم',t:'وَعَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ',s:'سورة البقرة ٢١٦'},
+{k:'من القرآن الكريم',t:'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ',s:'سورة الطلاق ٣'},
+{k:'من القرآن الكريم',t:'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',s:'سورة البقرة ١٥٣'},
+{k:'من القرآن الكريم',t:'لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ',s:'سورة إبراهيم ٧'},
+{k:'من القرآن الكريم',t:'وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ',s:'سورة التوبة ١٠٥'},
+{k:'من القرآن الكريم',t:'رَبِّ اشْرَحْ لِي صَدْرِي · وَيَسِّرْ لِي أَمْرِي',s:'سورة طه ٢٥–٢٦'},
+{k:'من القرآن الكريم',t:'إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ',s:'سورة التوبة ١٢٠'},
+{k:'من القرآن الكريم',t:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',s:'سورة آل عمران ١٧٣'},
+{k:'من القرآن الكريم',t:'وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ',s:'سورة البقرة ٤٥'},
+{k:'من القرآن الكريم',t:'فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ · إِنَّ اللَّهَ يُحِبُّ الْمُتَوَكِّلِينَ',s:'سورة آل عمران ١٥٩'},
+{k:'من القرآن الكريم',t:'سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا',s:'سورة الطلاق ٧'},
+{k:'من القرآن الكريم',t:'إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ',s:'سورة الرعد ١١'},
+{k:'من القرآن الكريم',t:'وَبَشِّرِ الصَّابِرِينَ',s:'سورة البقرة ١٥٥'},
+{k:'من القرآن الكريم',t:'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',s:'سورة البقرة ١٥٢'},
+{k:'من القرآن الكريم',t:'وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ · عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ',s:'سورة هود ٨٨'},
+{k:'من القرآن الكريم',t:'وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ',s:'سورة البقرة ١٩٧'},
+{k:'من القرآن الكريم',t:'وَاللَّهُ يُحِبُّ الْمُحْسِنِينَ',s:'سورة آل عمران ١٣٤'},
+
+/* ===== السنة النبوية ===== */
+{k:'من السنة النبوية',t:'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',s:'متفق عليه — البخاري ومسلم'},
+{k:'من السنة النبوية',t:'الْمُؤْمِنُ الْقَوِيُّ خَيْرٌ وَأَحَبُّ إِلَى اللَّهِ مِنَ الْمُؤْمِنِ الضَّعِيفِ، وَفِي كُلٍّ خَيْرٌ',s:'رواه مسلم'},
+{k:'من السنة النبوية',t:'احْرِصْ عَلَى مَا يَنْفَعُكَ، وَاسْتَعِنْ بِاللَّهِ، وَلَا تَعْجَزْ',s:'رواه مسلم'},
+{k:'من السنة النبوية',t:'عَجَبًا لِأَمْرِ الْمُؤْمِنِ! إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ',s:'رواه مسلم'},
+{k:'من السنة النبوية',t:'مَا يُصِيبُ الْمُسْلِمَ مِنْ نَصَبٍ وَلَا وَصَبٍ وَلَا هَمٍّ وَلَا حَزَنٍ… إِلَّا كَفَّرَ اللَّهُ بِهَا مِنْ خَطَايَاهُ',s:'متفق عليه'},
+{k:'من السنة النبوية',t:'مَنْ أَصْبَحَ مِنْكُمْ آمِنًا فِي سِرْبِهِ، مُعَافًى فِي جَسَدِهِ، عِنْدَهُ قُوتُ يَوْمِهِ، فَكَأَنَّمَا حِيزَتْ لَهُ الدُّنْيَا',s:'رواه الترمذي — حسن'},
+{k:'من السنة النبوية',t:'نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ',s:'رواه البخاري'},
+{k:'من السنة النبوية',t:'إِنَّ اللَّهَ يُحِبُّ إِذَا عَمِلَ أَحَدُكُمْ عَمَلًا أَنْ يُتْقِنَهُ',s:'رواه البيهقي — حسّنه الألباني'},
+{k:'من السنة النبوية',t:'انْظُرُوا إِلَى مَنْ هُوَ أَسْفَلَ مِنْكُمْ، وَلَا تَنْظُرُوا إِلَى مَنْ هُوَ فَوْقَكُمْ؛ فَهُوَ أَجْدَرُ أَنْ لَا تَزْدَرُوا نِعْمَةَ اللَّهِ عَلَيْكُمْ',s:'متفق عليه'},
+{k:'من السنة النبوية',t:'وَاعْلَمْ أَنَّ النَّصْرَ مَعَ الصَّبْرِ، وَأَنَّ الْفَرَجَ مَعَ الْكَرْبِ، وَأَنَّ مَعَ الْعُسْرِ يُسْرًا',s:'رواه أحمد والترمذي — حسن'},
+{k:'من السنة النبوية',t:'كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',s:'متفق عليه'},
+{k:'من السنة النبوية',t:'مَنْ لَزِمَ الِاسْتِغْفَارَ جَعَلَ اللَّهُ لَهُ مِنْ كُلِّ ضِيقٍ مَخْرَجًا، وَمِنْ كُلِّ هَمٍّ فَرَجًا',s:'رواه أبو داود وابن ماجه'},
+{k:'من السنة النبوية',t:'سَدِّدُوا وَقَارِبُوا وَأَبْشِرُوا',s:'رواه البخاري'},
+{k:'من السنة النبوية',t:'إِنَّ الدِّينَ يُسْرٌ، وَلَنْ يُشَادَّ الدِّينَ أَحَدٌ إِلَّا غَلَبَهُ',s:'رواه البخاري'},
+{k:'من السنة النبوية',t:'يَسِّرُوا وَلَا تُعَسِّرُوا، وَبَشِّرُوا وَلَا تُنَفِّرُوا',s:'متفق عليه'},
+{k:'من السنة النبوية',t:'إِنَّ لِجَسَدِكَ عَلَيْكَ حَقًّا',s:'رواه البخاري'},
+{k:'من السنة النبوية',t:'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا، سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ',s:'رواه مسلم'},
+{k:'من السنة النبوية',t:'مَا مَلَأَ آدَمِيٌّ وِعَاءً شَرًّا مِنْ بَطْنٍ',s:'رواه الترمذي وابن ماجه — حسن'},
+{k:'من السنة النبوية',t:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ',s:'رواه الترمذي وابن ماجه'},
+{k:'من السنة النبوية',t:'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',s:'رواه الترمذي — حسن'},
+{k:'من السنة النبوية',t:'مَنْ لَا يَشْكُرُ النَّاسَ لَا يَشْكُرُ اللَّهَ',s:'رواه أبو داود والترمذي'},
+{k:'من السنة النبوية',t:'الدُّعَاءُ هُوَ الْعِبَادَةُ',s:'رواه أبو داود والترمذي — صحيح'},
+
+/* ===== آثار الصحابة رضي الله عنهم ===== */
+{k:'من آثار الصحابة',t:'إِنَّ لِرَبِّكَ عَلَيْكَ حَقًّا، وَلِنَفْسِكَ عَلَيْكَ حَقًّا، وَلِأَهْلِكَ عَلَيْكَ حَقًّا، فَأَعْطِ كُلَّ ذِي حَقٍّ حَقَّهُ',s:'سلمان الفارسي لأبي الدرداء رضي الله عنهما — رواه البخاري'},
+{k:'من آثار الصحابة',t:'حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا، وَزِنُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُوزَنُوا',s:'عمر بن الخطاب رضي الله عنه'},
+{k:'من آثار الصحابة',t:'لَا يَقْعُدْ أَحَدُكُمْ عَنْ طَلَبِ الرِّزْقِ وَيَقُولُ: اللَّهُمَّ ارْزُقْنِي؛ وَقَدْ عَلِمَ أَنَّ السَّمَاءَ لَا تُمْطِرُ ذَهَبًا وَلَا فِضَّةً',s:'عمر بن الخطاب رضي الله عنه'},
+{k:'من آثار الصحابة',t:'الصَّبْرُ مِنَ الْإِيمَانِ بِمَنْزِلَةِ الرَّأْسِ مِنَ الْجَسَدِ',s:'علي بن أبي طالب رضي الله عنه'},
+{k:'من آثار الصحابة',t:'قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ',s:'علي بن أبي طالب رضي الله عنه'},
+{k:'من آثار الصحابة',t:'مَا نَدِمْتُ عَلَى شَيْءٍ نَدَمِي عَلَى يَوْمٍ غَرَبَتْ شَمْسُهُ، نَقَصَ فِيهِ أَجَلِي، وَلَمْ يَزْدَدْ فِيهِ عَمَلِي',s:'عبد الله بن مسعود رضي الله عنه'},
+{k:'من آثار الصحابة',t:'إِنِّي لَأَسْتَجِمُّ نَفْسِي بِشَيْءٍ مِنَ اللَّهْوِ؛ لِيَكُونَ أَقْوَى لَهَا عَلَى الْحَقِّ',s:'أبو الدرداء رضي الله عنه'},
+{k:'من آثار الصحابة',t:'اللَّهُمَّ اجْعَلْنِي خَيْرًا مِمَّا يَظُنُّونَ، وَاغْفِرْ لِي مَا لَا يَعْلَمُونَ، وَلَا تُؤَاخِذْنِي بِمَا يَقُولُونَ',s:'أبو بكر الصديق رضي الله عنه'},
+{k:'من آثار الصحابة',t:'اعْمَلْ لِدُنْيَاكَ كَأَنَّكَ تَعِيشُ أَبَدًا، وَاعْمَلْ لِآخِرَتِكَ كَأَنَّكَ تَمُوتُ غَدًا',s:'يُروى عن عمر بن الخطاب رضي الله عنه'},
+{k:'من آثار الصحابة',t:'إِنَّ لِلْحَسَنَةِ ضِيَاءً فِي الْوَجْهِ، وَنُورًا فِي الْقَلْبِ، وَسَعَةً فِي الرِّزْقِ، وَقُوَّةً فِي الْبَدَنِ، وَمَحَبَّةً فِي قُلُوبِ الْخَلْقِ',s:'عبد الله بن عباس رضي الله عنهما'},
+{k:'من آثار الصحابة',t:'إِنِّي لَأَمْقُتُ الرَّجُلَ أَنْ أَرَاهُ فَارِغًا، لَيْسَ فِي شَيْءٍ مِنْ عَمَلِ الدُّنْيَا وَلَا الْآخِرَةِ',s:'عبد الله بن مسعود رضي الله عنه'},
+{k:'من آثار الصحابة',t:'لَا تَحْقِرَنَّ أَحَدًا مِنَ الْمُسْلِمِينَ، فَإِنَّ صَغِيرَ الْمُسْلِمِينَ عِنْدَ اللَّهِ كَبِيرٌ',s:'أبو بكر الصديق رضي الله عنه'},
+{k:'من آثار الصحابة',t:'مَنْ خَافَ اللَّهَ لَمْ يَشْفِ غَيْظَهُ، وَمَنِ اتَّقَى اللَّهَ لَمْ يَصْنَعْ مَا يُرِيدُ',s:'عمر بن الخطاب رضي الله عنه'},
+{k:'من آثار الصحابة',t:'لَوْ طَهُرَتْ قُلُوبُكُمْ مَا شَبِعْتُمْ مِنْ كَلَامِ رَبِّكُمْ',s:'عثمان بن عفان رضي الله عنه'},
+{k:'من آثار الصحابة',t:'مَنْ أَكْثَرَ مِنْ ذِكْرِ الْمَوْتِ أَحْيَا اللَّهُ قَلْبَهُ، وَهَوَّنَ عَلَيْهِ الْمَصَائِبَ',s:'يُروى عن الصحابة والتابعين في الرقائق'}
+];
+function quoteFor(d,shift){
+  var n=Math.floor(pd(iso(d)).getTime()/86400000)+(shift||0);
+  var L=QUOTES.length, step=(L%3===0)?17:19;
+  return QUOTES[(((n*step)%L)+L)%L];
+}
+
+/* ---------- المهام ---------- */
+var BLK={
+  vac:[['الصباح','٧:٠٠ – ٩:٠٠'],['الضحى','٩:٠٠ – ١٢:٠٠'],['بعد الظهر','١٢:٠٠ – ٤:٠٠'],['المساء','٤:٠٠ – ٨:٣٠'],['الليل','٨:٣٠ – ١٠:٣٠']],
+  work:[['قبل الدوام','٥:٠٠ – ٦:٣٠'],['في الدوام','٦:٣٠ – ١:٤٥'],['بعد الرجعة','٢:٠٠ – ٥:٠٠'],['المساء','٥:٠٠ – ٨:٣٠'],['الليل','٨:٣٠ – ١٠:٠٠']],
+  off:[['الصباح','٧:٣٠ – ١٠:٠٠'],['الضحى','١٠:٠٠ – ١٢:٣٠'],['بعد الظهر','١٢:٣٠ – ٤:٠٠'],['المساء','٤:٠٠ – ٨:٣٠'],['الليل','٨:٣٠ – ١٠:٣٠']]
+};
+function T(id,b,t,tip,core,pts){return{id:id,b:b,t:t,tip:tip||'',core:!!core,pts:pts||null};}
+/* ===== الصلوات الخمس — أساس اليوم وأعلى نقاط ===== */
+var PRAY=[
+ {id:'pr1',b:-1,t:'صلاة الفجر',tip:'',core:true,pray:true},
+ {id:'pr2',b:-1,t:'صلاة الظهر',tip:'',core:true,pray:true},
+ {id:'pr3',b:-1,t:'صلاة العصر',tip:'',core:true,pray:true},
+ {id:'pr4',b:-1,t:'صلاة المغرب',tip:'',core:true,pray:true},
+ {id:'pr5',b:-1,t:'صلاة العشاء',tip:'',core:true,pray:true}
+];
+function ptTxt(n){
+  n=Math.abs(+n||0);
+  if(n===1)return '١ نقطة';
+  if(n===2)return 'نقطتان';
+  if(n>=3&&n<=10)return n+' نقاط';
+  return n+' نقطة';
+}
+function ptsOf(t){
+  if(t.pray)return +S.set.ptPray||10;
+  if(t.pts)return +t.pts;
+  return t.core?(+S.set.ptCore||3):(+S.set.ptNorm||2);
+}
+
+var TPL={};
+TPL.vac=[
+ T('v1',0,'استيقاظ ٧:٠٠ + كوب ماء كامل قبل ما تقومين من السرير','ثبات وقت الاستيقاظ أهم من عدد الساعات',1),
+ T('v2',0,'٣ دقائق تمدد وأنتِ بالسرير','مدّي رجولك، لفّي كاحلك، شدّي ظهرك برفق — يخفف تكسّر الجسم',1),
+ T('v3',0,'أذكار الصباح بعد الفجر',''),
+ T('v4',0,'١٠ دقائق ضوء طبيعي جنب الشباك','يضبط ساعتك البيولوجية ويقلل تعب الاستيقاظ'),
+ T('v5',0,'فطور فيه بروتين + خضار','بيض، لبنة، زبادي يوناني، فول — يقلل الجوع طول اليوم',1),
+ T('v6',0,'المكمّلات حسب وصف الطبيب',''),
+ T('v7',0,'٣ أسطر امتنان + اكتبي أهم مهمة وحدة لليوم','مهمة وحدة فقط — مو قائمة',1),
+ T('v8',1,'مهمة الإنجاز الكبرى — ٤٥ دقيقة','مشروعك الشخصي: تعلّم، دورة، مشروع، ترتيب ملف مهم'),
+ T('v9',1,'تمارين الكرسي ١٢ دقيقة','صديقة للركبة والظهر — راجعي التفاصيل بصفحة الخطة',1),
+ T('v10',1,'ترتيب زاوية وحدة بالبيت — ١٠ دقائق بس','مؤقّت ١٠ دقائق ووقفي، حتى لو ما خلصتِ'),
+ T('v11',1,'٤ أكواب ماء لحد الآن',''),
+ T('vz1',1,'مضخة الكاحل: ٢٠ حركة فوق/تحت + ١٠ دوائر لكل رجل','كررريها كل ساعة تقريباً — هذي أقوى مضخة للّمف عندك',1),
+ T('v12',2,'غداء بطريقة الطبق','نص خضار، ربع بروتين، ربع نشويات',1),
+ T('vz4',2,'انتبهي للملح المخفي اليوم','معلبات، مخللات، مرقة ومكعبات، صلصات جاهزة، جبن مطبوخ، لانشون',1),
+ T('v14',2,'راحة مبرمَجة ٢٥ دقيقة — غرفة مظلمة باردة، بدون جوال','مهمة رسمية مو رفاهية. الراحة قبل التعب مو بعده',1),
+ T('v15',2,'٣٠ دقيقة «وقتي» — باب مغلق بدون طلبات',''),
+ T('v16',3,'أذكار المساء بعد العصر',''),
+ T('v17',3,'ورد القرآن — صفحة إلى صفحتين','',1),
+ T('v18',3,'مشي بعد المغرب (داخل البيت أو مكان مكيّف)','الحر الشديد يفاقم أعراض التصلب اللويحي مؤقتاً',1),
+ T('vz2',3,'جهاز الاهتزاز — تردد منخفض، ركب مثنية، ماسكة المقبض','ابدئي ٥ دقائق ٣ مرات بالأسبوع وتدرّجي. وقفي فوراً لو دختِ',1),
+ T('vz3',3,'رفع الرجلين فوق مستوى القلب ١٥ دقيقة','مخدتين تحت رجولك بحيث تكون أعلى من صدرك — أقوى شي للانتفاخ',1),
+ T('v19',3,'دش فاتر يبرّد الجسم',''),
+ T('v20',3,'عشاء خفيف قبل ٨:٠٠','آخر وجبة قبل النوم بـ ٣ ساعات'),
+ T('v22',4,'سجّلي مزاجك وأعراضك بالتطبيق','',1),
+ T('v23',4,'تفريغ ذهني: اكتبي كل اللي ببالك بورقة — ٥ دقائق',''),
+ T('v24',4,'إغلاق الشاشات ٩:٣٠',''),
+ T('v25',4,'نوم ١٠:٣٠','٧ إلى ٨ ساعات',1)
+];
+TPL.work=[
+ T('w1',0,'استيقاظ ٥:٠٠ + كوب ماء كامل قبل النهوض','',1),
+ T('w2',0,'٣ دقائق تمدد بالسرير قبل ما تقومين','',1),
+ T('w3',0,'أذكار الصباح بعد الفجر',''),
+ T('w4',0,'فطور بروتين سريع','بيض مسلوق جاهز من الليل، أو زبادي يوناني + مكسرات',1),
+ T('w5',0,'جهّزي زجاجة ماء ١ لتر + سناك صحي للدوام','',1),
+ T('wz6',0,'البسي الجوارب الضاغطة قبل ما تنزلين رجولك من السرير','قبل ما تنتفخ — هذا سر فعاليتها. اسألي طبيبك عن الدرجة المناسبة'),
+ T('w6',1,'قومي وتحركي دقيقتين كل ساعة','يقلل التنميل وتيبّس الجسم — حطي منبه صامت',1),
+ T('w7',1,'زجاجة الماء الأولى (١ لتر) قبل ١٠:٣٠',''),
+ T('w8',1,'سناك صحي الساعة ١٠:٠٠','مكسرات، تمرة مع لبن، فاكهة'),
+ T('w9',1,'تمدد كتفين ورقبة عند المكتب — ٢ دقيقة',''),
+ T('wz1',1,'مضخة الكاحل كل ساعة وأنتِ جالسة — ٢٠ حركة','الجلوس الطويل أكبر سبب لانتفاخ رجولك بالدوام',1),
+ T('wz2',1,'لا تجلسين أكثر من ساعة متواصلة — قومي ولو دقيقتين','',1),
+ T('w10',1,'قاعدة الـ ٥٠٪: لا تاخذين مهمة إضافية اليوم','«ما أقدر اليوم» جملة كاملة ما تحتاج شرح'),
+ T('w11',2,'غداء بطريقة الطبق بعد الرجعة','',1),
+ T('wz5',2,'انتبهي للملح المخفي اليوم','',1),
+ T('w13',2,'راحة مبرمَجة ٣٠ إلى ٤٥ دقيقة — بدون جوال','هذي أهم مهمة بيوم الدوام. لا تلغينها',1),
+ T('w14',3,'أذكار المساء بعد العصر',''),
+ T('w15',3,'حركة ١٥ دقيقة: مشي داخل البيت أو تمارين كرسي','',1),
+ T('wz3',3,'جهاز الاهتزاز — ٥ إلى ١٠ دقائق، تردد منخفض','ركب مثنية، ماسكة المقبض، حافية. المساء أفضل وقت للسوائل',1),
+ T('wz4',3,'رفع الرجلين فوق مستوى القلب ١٥ دقيقة','ممكن تسوينها وأنتِ تشوفين شي أو تسمعين قرآن',1),
+ T('w16',3,'مهمة إنجاز صغيرة وحدة — ٢٠ دقيقة','بأيام الدوام مهمة وحدة تكفي. لا تكدسين'),
+ T('w17',3,'ورد القرآن — صفحة','',1),
+ T('w18',3,'عشاء خفيف قبل ٧:٣٠',''),
+ T('w20',4,'جهّزي ملابس وأغراض بكرة','يوفر عليك طاقة قرار الصباح'),
+ T('w21',4,'سجّلي مزاجك وأعراضك بالتطبيق','',1),
+ T('w22',4,'إغلاق الشاشات ٩:١٥',''),
+ T('w23',4,'نوم ١٠:٠٠','',1)
+];
+TPL.off=[
+ T('o1',0,'استيقاظ متأخر ساعة كحد أقصى + كوب ماء','النوم الزايد أكثر من ساعة يخرب إيقاع الأسبوع كله',1),
+ T('o2',0,'٣ دقائق تمدد بالسرير','',1),
+ T('o3',0,'أذكار الصباح بعد الفجر',''),
+ T('o4',0,'فطور هادي بدون استعجال — بروتين + خضار','',1),
+ T('o5',1,'مشي أطول من المعتاد (مكان مكيّف أو بعد المغرب)','',1),
+ T('oz1',1,'مضخة الكاحل + جهاز الاهتزاز ١٠ دقائق','',1),
+ T('o6',1,'تجهيز وجبات الأسبوع أو جزء منها','قطّعي الخضار، اسلقي بيض، جهّزي بروتين — يوفر عليك طاقة الأسبوع'),
+ T('o7',2,'غداء متوازن','',1),
+ T('o8',2,'راحة مبرمَجة ٣٠ دقيقة','',1),
+ T('o9',3,'وقت اجتماعي: زيارة أو مكالمة أو خروج مع صديقة','علاقة اجتماعية وحدة أسبوعياً على الأقل',1),
+ T('o10',3,'ورد القرآن','',1),
+ T('o11',3,'شي تحبينه بس لك: كتاب، هواية، مشروع صغير',''),
+ T('oz2',3,'رفع الرجلين فوق مستوى القلب ٢٠ دقيقة','بالعطلة خذي وقتك — مرتين إذا تقدرين',1),
+ T('o12',4,'سجّلي مزاجك وأعراضك','',1),
+ T('o13',4,'إغلاق الشاشات + نوم بوقت ثابت','',1)
+];
+var PMS=[
+ T('m1',0,'اليوم مرحلة ما قبل الدورة — قصّي مهامك للنصف بدون ذنب','هذا تخطيط مو كسل',1),
+ T('m2',2,'تنفّس ٤-٧-٨ — ٤ دورات','شهيق ٤، حبس ٧، زفير ٨',1),
+ T('m3',3,'أكلة فيها مغنيسيوم','شوفان، مكسرات، بذور يقطين، سبانخ، شوكولاتة داكنة ٧٠٪'),
+ T('m4',3,'لا قرارات كبيرة ولا نقاشات عائلية اليوم','«أرجع لك بالموضوع بعد يومين»',1),
+ T('m5',4,'نومي أبكر بـ ٣٠ دقيقة','',1)
+];
+var PER=[
+ T('r1',0,'يوم دورة — راحة وتخفيف، مشي خفيف فقط',''),
+ T('r2',2,'كمادة دافئة + سوائل دافئة',''),
+ T('r3',3,'أكل غني بالحديد','لحوم حمراء، عدس، سبانخ، تمر')
+];
+var FOCUS={0:'بداية هادئة + تخطيط الأسبوع',1:'يوم الإنجاز الكبير',2:'حركة أطول + ترتيب زاوية',3:'يوم اجتماعي / تواصل',4:'تخفيف + تجهيز عطلة نهاية الأسبوع',5:'روحانيات + سورة الكهف + راحة عميقة',6:'تجهيز وجبات الأسبوع + مراجعة أسبوعية + قياس محيط الساق والوزن'};
+
+function customFor(d){
+  var k=iso(d);
+  return (S.customList||[]).filter(function(x){
+    if(x.rep)return x.from<=k;
+    return x.d===k;
+  }).map(function(x){
+    return {id:x.id,b:-2,t:x.t,tip:x.rep?'مهمة متكررة يومياً':'',core:!!x.core,pts:x.p,custom:1,rep:x.rep};
+  });
+}
+function tasksFor(d){
+  var m=modeOf(d), base=TPL[m].slice();
+  var c=cycInfo(d);
+  var extra=[];
+  if(c.phase==='pms'||c.phase==='late')extra=PMS;
+  else if(c.phase==='period')extra=PER;
+  var out=base.concat(extra.map(function(t){var x={};for(var k in t)x[k]=t[k];x.pms=1;return x;}));
+  out.push(T('f'+d.getDay(),1,'محور اليوم: '+FOCUS[d.getDay()],''));
+  var full=PRAY.concat(out).concat(customFor(d));
+  return {mode:m,blocks:BLK[m],list:full,cyc:c};
+}
+function dayPoints(d){
+  var t=tasksFor(d),dn=S.tasks[iso(d)]||{},got=0,max=0;
+  t.list.forEach(function(x){var v=ptsOf(x);max+=v;if(dn[x.id])got+=v;});
+  return{got:got,max:max,pct:max?got/max:0};
+}
+function tierOf(pct){
+  if(pct>=0.9)return{e:'🏅',n:'يوم ذهبي',c:'up'};
+  if(pct>=0.7)return{e:'🥈',n:'يوم فضي',c:'up'};
+  if(pct>=0.5)return{e:'🥉',n:'يوم جيد',c:'flat'};
+  if(pct>=0.3)return{e:'✨',n:'بداية طيبة',c:'flat'};
+  return{e:'🌱',n:'يوم هادئ',c:'down'};
+}
+
+/* ---------- عادات المتابعة الأسبوعية ---------- */
+var HABITS=[
+ {n:'الصلوات الخمس',ids:['pr1','pr2','pr3','pr4','pr5'],all:true},
+ {n:'جهاز الاهتزاز',ids:['vz2','wz3','oz1']},
+ {n:'رفع الرجلين',ids:['vz3','wz4','oz2']},
+ {n:'مضخة الكاحل',ids:['vz1','wz1','oz1']},
+ {n:'المشي / الحركة',ids:['v18','w15','o5']},
+ {n:'تمارين الكرسي',ids:['v9']},
+ {n:'الراحة المبرمَجة',ids:['v14','w13','o8']},
+ {n:'ورد القرآن',ids:['v17','w17','o10']},
+ {n:'الانتباه للملح',ids:['vz4','wz5']},
+ {n:'الماء الكافي',ids:['v11','w7']},
+ {n:'النوم بوقته',ids:['v25','w23','o13']},
+ {n:'تمدد الصباح',ids:['v2','w2','o2']},
+ {n:'وقت لنفسي',ids:['v15','o11']}
+];
+
+/* ---------- أدوات ---------- */
+function $(s){return document.querySelector(s);}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},1800);}
+var CHK='<svg viewBox="0 0 24 24" stroke="#fff" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>';
+var liteMode=false;
+
+/* ---------- عرض اليوم ---------- */
+function renderToday(){
+  var d=TODAY, key=iso(d), info=tasksFor(d);
+  renderQuote();
+  $('#dchip').textContent=fmtAr(d)+(hijri(d)?' · '+hijri(d):'');
+  $('#mchip').textContent=MODEN[info.mode];
+
+  /* تنبيهات */
+  var A=$('#alerts');A.innerHTML='';
+  var c=info.cyc, pc=$('#pchip');
+  if(c.phase==='pms'||c.phase==='late'){
+    pc.style.display='';pc.textContent='مرحلة حساسة · باقي '+(c.toNext<0?0:c.toNext)+' يوم';
+    A.appendChild(el('div','banner rose','<b>أنتِ في مرحلة ما قبل الدورة</b>هذا اللي تحسينه من ثقل وتقلب مزاج له سبب هرموني واضح، وبيمر. قصّي مهامك للنصف، نامي أبكر، وأجّلي أي نقاش أو قرار كبير. جملة اليوم: «هذا هرمون، مو حقيقة عن حياتي».'));
+  } else if(c.phase==='period'){
+    pc.style.display='';pc.textContent='اليوم '+c.day+' من الدورة';
+    A.appendChild(el('div','banner rose','<b>أيام الدورة</b>خففي كل شي. مشي خفيف بس، سوائل دافئة، وأكل فيه حديد. جسمك يشتغل، خليه يرتاح.'));
+  } else if(c.phase==='follicular'){
+    pc.style.display='';pc.textContent='اليوم '+c.day+' · طاقة صاعدة';
+    A.appendChild(el('div','banner sage','<b>نافذة طاقتك الأفضل</b>هذي أفضل أيامك للإنجاز والتمرين والقرارات. استغليها بدون ما تستنزفينها.'));
+  } else {
+    pc.style.display='none';
+    A.appendChild(el('div','banner amber','<b>ابدئي بتسجيل دورتك</b>افتحي صفحة «الدورة» وسجّلي أول يوم من آخر دورة، عشان البرنامج يعرف يخفف عليك بالأيام الصعبة.'));
+  }
+  var mo=d.getMonth();
+  if(mo>=4&&mo<=9) A.appendChild(el('div','banner amber','<b>تنبيه الحر 🌡️</b>الحرارة العالية ترفع حرارة جسمك وتقدر تفاقم أعراض التصلب اللويحي مؤقتاً. المشي داخل البيت أو بعد المغرب، ماء بارد معك دائماً، ودش فاتر <i>قبل</i> التمرين.'));
+
+  /* المهام */
+  var done=S.tasks[key]||{};
+  var box=$('#tasklist');box.innerHTML='';
+  var list=liteMode?info.list.filter(function(t){return t.core;}):info.list;
+  var total=list.length,dn=0,gotP=0,maxP=0;
+  function addBlock(cls,title,sub,items){
+    if(!items.length)return;
+    var blk=el('div','blk'+(cls?' '+cls:''));
+    blk.appendChild(el('div','blkh','<b>'+title+'</b><span>'+sub+'</span>'));
+    items.forEach(function(t){
+      var on=!!done[t.id],v=ptsOf(t);
+      maxP+=v; if(on){dn++;gotP+=v;}
+      var row=el('div','task'+(on?' on':''));
+      row.innerHTML='<div class="box">'+CHK+'</div><div class="tx"><div class="tt">'+t.t+
+        '&#x200F; <span class="pts">'+ptTxt(v)+'</span>'+
+        (t.core&&!t.pray?'<span class="core">أساسي</span>':'')+(t.pms?'<span class="pmsflag">دورة</span>':'')+'</div>'+
+        (t.tip?'<div class="tip">'+t.tip+'</div>':'')+'</div>';
+      row.onclick=function(){
+        if(!S.tasks[key])S.tasks[key]={};
+        if(S.tasks[key][t.id])delete S.tasks[key][t.id];else S.tasks[key][t.id]=1;
+        save();renderToday();renderWeek();
+      };
+      blk.appendChild(row);
+    });
+    box.appendChild(blk);
+  }
+  addBlock('pray','الصلوات الخمس','أساس اليوم',list.filter(function(t){return t.b===-1;}));
+  info.blocks.forEach(function(b,bi){
+    addBlock('',b[0],b[1],list.filter(function(t){return t.b===bi;}));
+  });
+  addBlock('mine','مهامي الإضافية','من إضافتك',list.filter(function(t){return t.b===-2;}));
+  renderScore(gotP,maxP,dn,total);
+  renderCustomManage();
+  var pct=total?Math.round(dn/total*100):0;
+  $('#sDone').textContent=dn+'/'+total;
+  $('#ringp').textContent=pct+'%';
+  $('#ringc').setAttribute('stroke-dashoffset',(213.6*(1-pct/100)).toFixed(1));
+  $('#sDay').textContent=Math.max(1,diffD(d,pd(S.start))+1);
+  $('#sStreak').textContent=streak();
+  $('#btnLite').textContent=liteMode?'☀︎ رجّعي كل المهام':'🌙 يوم متعب — الأساسيات فقط';
+
+  /* السجل */
+  var lg=S.logs[key]||{};
+  Array.prototype.forEach.call(document.querySelectorAll('#moodBox button'),function(b){
+    b.classList.toggle('on',lg.mood==+b.dataset.m);});
+  $('#energy').value=lg.energy||3;
+  $('#note').value=lg.note||'';
+  renderSymp(lg.symp||[]);
+}
+var SYMPS=['تنميل','تكسّر بالجسم','تعب عند الاستيقاظ','دوخة','تشوّش تركيز','ألم ركبة','ألم ظهر','صداع','تقلب مزاج','قلق','أرق','انتفاخ رجلين','ثقل بالساقين','انتفاخ وجه/يدين'];
+function renderSymp(sel){
+  var b=$('#sympBox');b.innerHTML='';
+  SYMPS.forEach(function(s){
+    var t=el('button','tag'+(sel.indexOf(s)>-1?' on':''),s);
+    t.type='button';
+    t.onclick=function(){t.classList.toggle('on');};
+    b.appendChild(t);
+  });
+}
+function streak(){
+  var n=0,d=new Date(TODAY.getTime());
+  for(var i=0;i<400;i++){
+    var k=iso(d),t=tasksFor(d),done=S.tasks[k]||{};
+    var c=0;for(var x in done)c++;
+    var ok=t.list.length&&(c/t.list.length)>=0.5;
+    if(!ok){ if(i===0){d=addD(d,-1);continue;} break;}
+    n++;d=addD(d,-1);
+  }
+  return n;
+}
+
+/* ---------- الأسبوع ---------- */
+function renderWeek(){
+  var g=$('#wkGrid');g.innerHTML='';
+  var start=addD(TODAY,-TODAY.getDay());
+  for(var i=0;i<7;i++){
+    var d=addD(start,i),k=iso(d),t=tasksFor(d),done=S.tasks[k]||{};
+    var c=0;for(var x in done)c++;
+    var p=t.list.length?Math.round(c/t.list.length*100):0;
+    var cell=el('div','c'+(k===iso(TODAY)?' today':''),
+      '<b>'+d.getDate()+'</b>'+DAYS[d.getDay()].replace('ال','')+'<div class="bar"><i style="width:'+p+'%"></i></div>'+p+'%');
+    var wrap=el('div','');wrap.appendChild(el('div','d',''));
+    g.appendChild(cell);
+  }
+  var w=S.weekly||{};
+  $('#wr1').value=w.a||'';$('#wr2').value=w.b||'';$('#wr3').value=w.c||'';
+}
+
+/* ---------- الدورة ---------- */
+function renderCycle(){
+  $('#cycLen').value=S.set.cycLen;$('#cycBleed').value=S.set.cycBleed;
+  var c=cycInfo(TODAY),box=$('#cycStatus');
+  if(c.phase==='none'){box.innerHTML='<h2>الوضع الحالي</h2><p class="muted">سجّلي أول يوم من آخر دورة عشان يبدأ الحساب.</p>';}
+  else{
+    var names={period:'أيام الدورة',follicular:'مرحلة الطاقة الصاعدة',pms:'مرحلة ما قبل الدورة (حساسة)',late:'الدورة متأخرة'};
+    box.innerHTML='<h2>الوضع الحالي</h2>'+
+      '<div class="kv"><span>المرحلة</span><b>'+names[c.phase]+'</b></div>'+
+      '<div class="kv"><span>يومك في الدورة</span><b>'+c.day+'</b></div>'+
+      '<div class="kv"><span>الدورة القادمة المتوقعة</span><b>'+fmtAr(c.next)+'</b></div>'+
+      '<div class="kv"><span>باقي</span><b>'+(c.toNext<0?('متأخرة '+(-c.toNext)+' يوم'):(c.toNext+' يوم'))+'</b></div>'+
+      '<div class="kv"><span>بداية المرحلة الحساسة</span><b>'+fmtAr(addD(c.next,-14))+'</b></div>';
+  }
+  var L=$('#cycLog');
+  if(!S.cycles.length){L.innerHTML='<p class="muted">ما فيه تسجيلات بعد.</p>';return;}
+  var s=S.cycles.slice().sort().reverse(),h='<table><thead><tr><th>بداية الدورة</th><th>الفاصل</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<s.length;i++){
+    var gap=i<s.length-1?(diffD(pd(s[i]),pd(s[i+1]))+' يوم'):'—';
+    h+='<tr><td>'+fmtAr(pd(s[i]))+'</td><td>'+gap+'</td><td><button class="btn g" data-del="'+s[i]+'" style="padding:3px 9px;font-size:12px">حذف</button></td></tr>';
+  }
+  L.innerHTML=h+'</tbody></table>';
+  Array.prototype.forEach.call(L.querySelectorAll('[data-del]'),function(b){
+    b.onclick=function(){S.cycles=S.cycles.filter(function(x){return x!==b.dataset.del;});save();renderCycle();renderToday();};
+  });
+}
+
+/* ---------- القياسات ---------- */
+function renderTrack(){
+  var w=S.weights.slice().sort(function(a,b){return a.d<b.d?-1:1;});
+  var C=$('#wChart');
+  if(w.length<2){C.innerHTML='<p class="muted">أضيفي قياسين على الأقل عشان يبان الرسم البياني.</p>';}
+  else{
+    var vs=w.map(function(x){return x.v;}),mn=Math.min.apply(null,vs)-1,mx=Math.max.apply(null,vs)+1;
+    var W=320,H=130,pad=8;
+    var pts=w.map(function(x,i){
+      var px=pad+i*(W-2*pad)/(w.length-1);
+      var py=pad+(mx-x.v)/(mx-mn)*(H-2*pad);
+      return px.toFixed(1)+','+py.toFixed(1);
+    }).join(' ');
+    C.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;overflow:visible">'+
+      '<polyline points="'+pts+'" fill="none" stroke="#5f8a7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+      pts.split(' ').map(function(p){return '<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="3.2" fill="#5f8a7d"/>';}).join('')+
+      '</svg>';
+  }
+  if(w.length){
+    var first=w[0],last=w[w.length-1],ch=(last.v-first.v).toFixed(1);
+    $('#wStats').innerHTML='الحالي: <b>'+last.v+' كجم</b> · البداية: '+first.v+' كجم · التغيّر: <b style="color:'+(ch<=0?'#4d8b6a':'#b9788a')+'">'+(ch>0?'+':'')+ch+' كجم</b>';
+  } else $('#wStats').textContent='';
+
+  renderLegs();
+  var keys=Object.keys(S.logs).sort().reverse().slice(0,21);
+  var L=$('#sympLog');
+  if(!keys.length){L.innerHTML='<p class="muted">سجّلي أعراضك من صفحة «اليوم» وبتظهر هنا.</p>';return;}
+  var MOJ={1:'😔',2:'😕',3:'😐',4:'🙂',5:'😊'};
+  var h='<table><thead><tr><th>اليوم</th><th>المزاج</th><th>الطاقة</th><th>الأعراض</th></tr></thead><tbody>';
+  keys.forEach(function(k){var g=S.logs[k];
+    h+='<tr><td>'+pd(k).getDate()+' '+MON[pd(k).getMonth()]+'</td><td>'+(MOJ[g.mood]||'—')+'</td><td>'+(g.energy||'—')+'/٥</td><td style="font-size:12px">'+((g.symp||[]).join('، ')||'—')+'</td></tr>';});
+  L.innerHTML=h+'</tbody></table>';
+}
+function renderLegs(){
+  var L=$('#lLog'); if(!L)return;
+  var a=(S.legs||[]).slice().sort(function(x,y){return x.d<y.d?1:-1;});
+  if(!a.length){L.innerHTML='<p class="muted">ما فيه قياسات بعد. أول قياس اليوم = نقطة البداية.</p>';return;}
+  var base=a[a.length-1];
+  var h='<table><thead><tr><th>التاريخ</th><th>السمانة</th><th>الكاحل</th><th>الفرق عن البداية</th><th></th></tr></thead><tbody>';
+  a.forEach(function(r){
+    var dc=(r.c!=null&&base.c!=null)?(r.c-base.c):null;
+    var da=(r.a!=null&&base.a!=null)?(r.a-base.a):null;
+    var txt=[];
+    if(dc!==null)txt.push('سمانة '+(dc>0?'+':'')+dc.toFixed(1));
+    if(da!==null)txt.push('كاحل '+(da>0?'+':'')+da.toFixed(1));
+    var col=(dc!==null&&dc<0)||(da!==null&&da<0)?'#4d8b6a':'#6b7a75';
+    h+='<tr><td>'+pd(r.d).getDate()+' '+MON[pd(r.d).getMonth()]+'</td><td>'+(r.c!=null?r.c:'—')+'</td><td>'+(r.a!=null?r.a:'—')+'</td>'+
+       '<td style="color:'+col+';font-size:12.5px">'+(txt.join(' · ')||'—')+'</td>'+
+       '<td><button class="btn g" data-dl="'+r.d+'" style="padding:3px 9px;font-size:12px">حذف</button></td></tr>';
+  });
+  L.innerHTML=h+'</tbody></table>';
+  Array.prototype.forEach.call(L.querySelectorAll('[data-dl]'),function(b){
+    b.onclick=function(){S.legs=S.legs.filter(function(x){return x.d!==b.dataset.dl;});save();renderLegs();};
+  });
+}
+
+/* ---------- العبارة اليومية ---------- */
+var qShift=0;
+function renderQuote(){
+  var q=quoteFor(TODAY,qShift);
+  $('#qk').textContent=q.k;
+  $('#qt').textContent='﴿ '.replace('﴿',q.k.indexOf('القرآن')>-1?'﴿':'«')+q.t+(q.k.indexOf('القرآن')>-1?' ﴾':' »');
+  $('#qs').textContent=q.s;
+}
+
+/* ---------- الملخص الأسبوعي ---------- */
+var wkOff=0;
+function weekStart(off){var s=addD(TODAY,-TODAY.getDay());return addD(s,off*7);}
+function statsFor(off){
+  var st=weekStart(off),done=0,total=0,coreDone=0,coreTotal=0,logs=0,ptGot=0,ptMax=0,
+      moods=[],ens=[],symp={},hab={},days=[],cnt=0;
+  HABITS.forEach(function(h){hab[h.n]={d:0,p:0};});
+  for(var i=0;i<7;i++){
+    var d=addD(st,i);
+    if(pd(iso(d))>pd(iso(TODAY)))break;
+    cnt++;
+    var k=iso(d),tk=tasksFor(d),dn=S.tasks[k]||{};
+    var c=0,cc=0,ct=0;
+    tk.list.forEach(function(x){
+      var v=ptsOf(x); ptMax+=v;
+      total++; if(x.core)ct++;
+      if(dn[x.id]){done++;c++;ptGot+=v;if(x.core)cc++;}
+    });
+    coreTotal+=ct;coreDone+=cc;
+    days.push({d:d,p:tk.list.length?c/tk.list.length:0});
+    HABITS.forEach(function(h){
+      var present=tk.list.some(function(x){return h.ids.indexOf(x.id)>-1;});
+      if(present){hab[h.n].p++;
+        var ok=h.all?h.ids.every(function(id){return dn[id];}):h.ids.some(function(id){return dn[id];});
+        if(ok)hab[h.n].d++;}
+    });
+    var g=S.logs[k];
+    if(g){logs++;if(g.mood)moods.push(g.mood);if(g.energy)ens.push(g.energy);
+      (g.symp||[]).forEach(function(x){symp[x]=(symp[x]||0)+1;});}
+  }
+  var avg=function(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;};
+  var end=addD(st,6);
+  var w=S.weights.filter(function(x){return pd(x.d)>=st&&pd(x.d)<=end;}).sort(function(a,b){return a.d<b.d?-1:1;});
+  var lg=(S.legs||[]).filter(function(x){return pd(x.d)>=st&&pd(x.d)<=end;}).sort(function(a,b){return a.d<b.d?-1:1;});
+  return{st:st,end:end,days:cnt,pct:total?done/total:0,done:done,total:total,ptGot:ptGot,ptMax:ptMax,
+    corePct:coreTotal?coreDone/coreTotal:0,coreDone:coreDone,coreTotal:coreTotal,
+    logs:logs,mood:avg(moods),energy:avg(ens),symp:symp,hab:hab,dayList:days,
+    weights:w,legs:lg,cyc:S.cycles.filter(function(x){return pd(x)>=st&&pd(x)<=end;}).length};
+}
+function arrow(cur,prev,goodUp,unit,dec){
+  if(prev===null||prev===undefined||cur===null||cur===undefined)return '<span class="delta same">بدون مقارنة</span>';
+  var d=cur-prev;
+  if(Math.abs(d)<0.001)return '<span class="delta same">ثابت</span>';
+  var good=goodUp?d>0:d<0;
+  return '<span class="delta '+(good?'up':'down')+'">'+(d>0?'▲ +':'▼ ')+d.toFixed(dec===undefined?1:dec)+(unit||'')+'</span>';
+}
+function renderSummary(){
+  var A=statsFor(wkOff),B=statsFor(wkOff-1);
+  $('#sTitle').textContent = wkOff===0?'أسبوعك الحالي':(wkOff===-1?'الأسبوع الماضي':'قبل '+(-wkOff)+' أسابيع');
+  $('#sRange').textContent = A.st.getDate()+' '+MON[A.st.getMonth()]+' — '+A.end.getDate()+' '+MON[A.end.getMonth()]+
+    (wkOff===0?' · مرّ منه '+A.days+' أيام':'');
+  $('#sNext').disabled = wkOff>=0;
+
+  /* الحكم العام */
+  var diff=(A.pct-B.pct)*100, cls, ttl, msg;
+  if(B.done===0){cls='flat';ttl='خط البداية';msg='ما فيه أسبوع سابق فيه بيانات للمقارنة. اعتبري هذا الأسبوع نقطة الصفر — من الأسبوع الجاي بيبان الفرق بالأرقام.';}
+  else if(diff>=7){cls='up';ttl='تقدّم واضح 🌿';msg='التزامك ارتفع '+Math.round(diff)+'٪ عن الأسبوع اللي راح. هذا اللي يبني النتيجة — الاستمرار مو الشدة.';}
+  else if(diff>=2){cls='up';ttl='تقدّم بسيط';msg='ارتفاع '+Math.round(diff)+'٪. تحسّن صغير متكرر أفضل من قفزة تتبعها انقطاعة.';}
+  else if(diff>-3){cls='flat';ttl='ثبات';msg='مستواك تقريباً مثل الأسبوع الماضي. الثبات مو فشل — خصوصاً لو مرّيتِ بأيام تعب أو دورة.';}
+  else if(diff>-12){cls='down';ttl='تراجع بسيط';msg='نزل التزامك '+Math.round(-diff)+'٪. شوفي وش صار: تعب؟ مرحلة ما قبل الدورة؟ ضغط بالبيت؟ اعرفي السبب قبل ما تلومين نفسك.';}
+  else {cls='down';ttl='أسبوع صعب';msg='نزل التزامك '+Math.round(-diff)+'٪. لو الأسبوع كان ثقيل، ارجعي للأساسيات فقط — خمس مهام تكفي، والبقية تنتظر.';}
+  $('#sVerdict').innerHTML='<div class="verdict '+cls+'"><span class="big">'+ttl+'</span>'+msg+'</div>';
+
+  /* الالتزام */
+  var best=null,worst=null;
+  A.dayList.forEach(function(x){if(!best||x.p>best.p)best=x;if(!worst||x.p<worst.p)worst=x;});
+  $('#sTasks').innerHTML=
+   '<div class="mrow"><span class="lbl">مجموع النقاط</span><span class="val">'+A.ptGot+' من '+A.ptMax+
+     arrow(A.ptGot,B.done?B.ptGot:null,true,'',0)+'</span></div>'+
+   '<div class="mrow"><span class="lbl">متوسط النقاط باليوم</span><span class="val">'+ptTxt(A.days?Math.round(A.ptGot/A.days):0)+'</span></div>'+
+   '<div class="mrow"><span class="lbl">نسبة الإنجاز</span><span class="val">'+Math.round(A.pct*100)+'٪'+arrow(A.pct*100,B.done?B.pct*100:null,true,'٪',0)+'</span></div>'+
+   '<div class="mrow"><span class="lbl">المهام المنجزة</span><span class="val">'+A.done+' من '+A.total+'</span></div>'+
+   '<div class="mrow"><span class="lbl">المهام الأساسية</span><span class="val">'+Math.round(A.corePct*100)+'٪'+arrow(A.corePct*100,B.done?B.corePct*100:null,true,'٪',0)+'</span></div>'+
+   (best?'<div class="mrow"><span class="lbl">أفضل يوم</span><span class="val">'+DAYS[best.d.getDay()]+' · '+Math.round(best.p*100)+'٪</span></div>':'')+
+   (worst&&A.days>1&&Math.round(worst.p*100)!==Math.round(best.p*100)?'<div class="mrow"><span class="lbl">أصعب يوم</span><span class="val">'+DAYS[worst.d.getDay()]+' · '+Math.round(worst.p*100)+'٪</span></div>':'');
+
+  /* العادات */
+  var H='',weak=[];
+  HABITS.forEach(function(h){
+    var v=A.hab[h.n]; if(!v.p)return;
+    var r=v.d/v.p;
+    if(r<0.5)weak.push(h.n);
+    H+='<div class="hbar"><span class="n">'+h.n+'</span><span class="t"><i style="width:'+Math.round(r*100)+'%;background:'+
+       (r>=0.7?'#5f8a7d':(r>=0.4?'#c98b3f':'#b9788a'))+'"></i></span><span class="c">'+v.d+'/'+v.p+'</span></div>';
+  });
+  $('#sHabits').innerHTML=H||'<p class="muted">ما فيه بيانات لهذا الأسبوع بعد.</p>';
+
+  /* الإدخالات */
+  var E='<div class="mrow"><span class="lbl">أيام سجّلتِ فيها مزاجك</span><span class="val">'+A.logs+' من '+A.days+'</span></div>';
+  if(A.weights.length){
+    var wl=A.weights[A.weights.length-1], wp=B.weights.length?B.weights[B.weights.length-1].v:null;
+    E+='<div class="mrow"><span class="lbl">الوزن</span><span class="val">'+wl.v+' كجم'+arrow(wl.v,wp,false,' كجم')+'</span></div>';
+  } else E+='<div class="mrow"><span class="lbl">الوزن</span><span class="val" style="color:#b9788a">ما سجّلتِ</span></div>';
+  if(A.legs.length){
+    var ll=A.legs[A.legs.length-1], lp=B.legs.length?B.legs[B.legs.length-1]:null;
+    if(ll.c!=null)E+='<div class="mrow"><span class="lbl">محيط السمانة</span><span class="val">'+ll.c+' سم'+arrow(ll.c,lp&&lp.c!=null?lp.c:null,false,' سم')+'</span></div>';
+    if(ll.a!=null)E+='<div class="mrow"><span class="lbl">محيط الكاحل</span><span class="val">'+ll.a+' سم'+arrow(ll.a,lp&&lp.a!=null?lp.a:null,false,' سم')+'</span></div>';
+  } else E+='<div class="mrow"><span class="lbl">محيط الساق</span><span class="val" style="color:#b9788a">ما سجّلتِ</span></div>';
+  if(A.cyc)E+='<div class="mrow"><span class="lbl">سجّلتِ بداية دورة</span><span class="val">نعم ✓</span></div>';
+  $('#sEntries').innerHTML=E;
+
+  /* المزاج */
+  var M='';
+  M+='<div class="mrow"><span class="lbl">متوسط المزاج</span><span class="val">'+(A.mood?A.mood.toFixed(1)+'/٥':'—')+
+     (A.mood&&B.mood?arrow(A.mood,B.mood,true,'',1):'')+'</span></div>';
+  M+='<div class="mrow"><span class="lbl">متوسط الطاقة</span><span class="val">'+(A.energy?A.energy.toFixed(1)+'/٥':'—')+
+     (A.energy&&B.energy?arrow(A.energy,B.energy,true,'',1):'')+'</span></div>';
+  var sk=Object.keys(A.symp).sort(function(a,b){return A.symp[b]-A.symp[a];}).slice(0,4);
+  M+='<div class="mrow"><span class="lbl">أكثر الأعراض تكراراً</span><span class="val" style="font-weight:600;font-size:13px;white-space:normal">'+
+     (sk.length?sk.map(function(x){return x+' ('+A.symp[x]+')';}).join('، '):'—')+'</span></div>';
+  var c=cycInfo(TODAY);
+  if(c.phase==='pms'||c.phase==='period')
+    M+='<p class="small" style="margin-top:10px">📌 مررتِ بمرحلة ما قبل الدورة أو الدورة خلال هذا الأسبوع — لو الأرقام نزلت، هذا متوقع ومحسوب، مو تقصير منك.</p>';
+  $('#sMood').innerHTML=M;
+
+  /* التوصية */
+  var adv=[];
+  if(!A.logs)adv.push('<b>سجّلي مزاجك وأعراضك يومياً.</b> بدون تسجيل، الملخص ما يقدر يوريك النمط، وأنتِ تحتاجينه لطبيبك.');
+  if(!A.weights.length)adv.push('<b>سجّلي وزنك مرة وحدة هالأسبوع</b> — يوم ثابت، صباحاً قبل الفطور.');
+  if(!A.legs.length)adv.push('<b>قيسي محيط ساقك</b> — هذا المقياس الحقيقي لتقدّمك مع احتباس السوائل.');
+  weak.slice(0,3).forEach(function(w){adv.push('<b>'+w+':</b> أقل من نصف الأيام. لو صعبة عليك، صغّريها للنصف بدل ما تلغينها.');});
+  if(A.corePct>=0.8)adv.push('<b>الأساسيات ممتازة (‏'+Math.round(A.corePct*100)+'٪).</b> هذا هو العمود الفقري للبرنامج، وأنتِ ماسكته.');
+  if(!adv.length)adv.push('<b>أسبوع متوازن.</b> كمّلي على نفس الإيقاع، ولا تزيدين الحمل لأن الأمور ماشية — الزيادة المفاجئة هي اللي تكسر الاستمرار.');
+  $('#sAdvice').innerHTML='<ul class="tight"><li>'+adv.join('</li><li>')+'</li></ul>'+
+    '<p class="small" style="margin-top:10px">القاعدة: <b>غيّري شي واحد بس</b> كل أسبوع. التغيير الواحد المستمر يغلب خمس تغييرات تنقطع.</p>';
+}
+
+/* ---------- النقاط ---------- */
+function renderScore(got,max,dn,total){
+  var pct=max?got/max:0,ti=tierOf(pct);
+  $('#scGot').textContent=got;
+  $('#scMax').textContent=max;
+  $('#scTier').innerHTML='<span>'+ti.e+'</span>'+ti.n;
+  $('#scBar').style.width=Math.round(pct*100)+'%';
+  var rest=max-got;
+  var msg;
+  if(pct>=1)msg='خلّصتِ كل مهام اليوم. أحسنتِ 🤍';
+  else if(pct>=0.9)msg='باقي '+ptTxt(rest)+' بس على اليوم الكامل.';
+  else if(pct>=0.5)msg='أنجزتِ '+Math.round(pct*100)+'٪ من نقاط اليوم · باقي '+ptTxt(rest)+'.';
+  else msg='باقي '+ptTxt(rest)+'. لو اليوم ثقيل، ركزي على الصلوات والأساسيات وكفى.';
+  var wk=0;
+  for(var i=0;i<=TODAY.getDay();i++){var d=addD(addD(TODAY,-TODAY.getDay()),i);wk+=dayPoints(d).got;}
+  $('#scFoot').innerHTML=msg+'<br>مجموع نقاط الأسبوع لحد الآن: <b>'+wk+'</b>';
+}
+
+/* ---------- مهامي الإضافية ---------- */
+var editingC=null;
+function renderCustomManage(){
+  var box=$('#cManage');if(!box)return;
+  var k=iso(TODAY);
+  var mine=(S.customList||[]).filter(function(x){return x.rep?x.from<=k:x.d===k;});
+  if(!mine.length){box.innerHTML='<p class="muted" style="margin:0">ما أضفتِ مهام لك بعد.</p>';return;}
+  box.innerHTML='<div class="muted" style="margin-bottom:4px;font-size:13px">مهامك الحالية:</div>';
+  mine.forEach(function(x){
+    var r=el('div','cRow');
+    r.innerHTML='<span class="g">'+x.t+'&#x200F; <span class="pts">'+ptTxt(x.p)+'</span>'+
+      (x.rep?'<span class="core">يومية</span>':'')+(x.core?'<span class="core">أساسية</span>':'')+'</span>';
+    var e=el('button','','تعديل'),dl=el('button','d','حذف');
+    e.onclick=function(){
+      editingC=x.id;$('#cTxt').value=x.t;$('#cPts').value=x.p;$('#cRep').value=x.rep?'1':'0';
+      $('#cCore').checked=!!x.core;$('#btnAddC').textContent='حفظ التعديل';$('#btnCancelC').style.display='';
+      $('#cTxt').scrollIntoView({block:'center'});
+    };
+    dl.onclick=function(){
+      S.customList=S.customList.filter(function(y){return y.id!==x.id;});
+      Object.keys(S.tasks).forEach(function(dk){if(S.tasks[dk])delete S.tasks[dk][x.id];});
+      save();renderToday();
+    };
+    r.appendChild(e);r.appendChild(dl);
+    box.appendChild(r);
+  });
+}
+function resetCustomForm(){
+  editingC=null;$('#cTxt').value='';$('#cPts').value=S.set.ptCustom||5;$('#cRep').value='0';
+  $('#cCore').checked=false;$('#btnAddC').textContent='إضافة المهمة';$('#btnCancelC').style.display='none';
+}
+
+/* ---------- الإعدادات ---------- */
+function renderSet(){
+  $('#pwOn').checked=S.set.pwOn!==false;
+  $('#pwOld').value='';$('#pwNew').value='';$('#pwNew2').value='';
+  $('#ptPray').value=S.set.ptPray;$('#ptCore').value=S.set.ptCore;
+  $('#ptNorm').value=S.set.ptNorm;$('#ptCustom').value=S.set.ptCustom;
+  $('#modeSel').value=S.set.mode;$('#vacS').value=S.set.vacS;$('#vacE').value=S.set.vacE;
+  $('#wkWake').value=S.set.wkWake;$('#vcWake').value=S.set.vcWake;
+}
+
+/* ---------- التنقل ---------- */
+Array.prototype.forEach.call(document.querySelectorAll('.navb'),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.navb'),function(x){x.classList.remove('on');});
+    Array.prototype.forEach.call(document.querySelectorAll('.page'),function(x){x.classList.remove('on');});
+    b.classList.add('on');$('#p-'+b.dataset.p).classList.add('on');
+    window.scrollTo(0,0);
+    if(b.dataset.p==='week')renderWeek();
+    if(b.dataset.p==='cycle')renderCycle();
+    if(b.dataset.p==='track')renderTrack();
+    if(b.dataset.p==='sum')renderSummary();
+    if(b.dataset.p==='set')renderSet();
+  };
+});
+
+/* ---------- الأحداث ---------- */
+$('#btnLite').onclick=function(){liteMode=!liteMode;renderToday();};
+$('#qbtn').onclick=function(){qShift++;renderQuote();};
+$('#sPrev').onclick=function(){wkOff--;renderSummary();window.scrollTo(0,0);};
+$('#sNext').onclick=function(){if(wkOff<0){wkOff++;renderSummary();window.scrollTo(0,0);}};
+Array.prototype.forEach.call(document.querySelectorAll('#moodBox button'),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#moodBox button'),function(x){x.classList.remove('on');});
+    b.classList.add('on');};
+});
+$('#btnSaveLog').onclick=function(){
+  var k=iso(TODAY);
+  var m=document.querySelector('#moodBox button.on');
+  var symp=[];Array.prototype.forEach.call(document.querySelectorAll('#sympBox .tag.on'),function(t){symp.push(t.textContent);});
+  S.logs[k]={mood:m?+m.dataset.m:null,energy:+$('#energy').value,symp:symp,note:$('#note').value};
+  save();toast('تم الحفظ 🤍');
+};
+$('#btnSaveWk').onclick=function(){
+  S.weekly={a:$('#wr1').value,b:$('#wr2').value,c:$('#wr3').value,d:iso(TODAY)};save();toast('تم حفظ المراجعة');
+};
+$('#btnAddCyc').onclick=function(){
+  var v=$('#cycDate').value;if(!v){toast('اختاري التاريخ أول');return;}
+  if(S.cycles.indexOf(v)<0)S.cycles.push(v);
+  S.set.cycLen=+$('#cycLen').value||28;S.set.cycBleed=+$('#cycBleed').value||5;
+  save();renderCycle();renderToday();toast('تم التسجيل');
+};
+$('#btnAddW').onclick=function(){
+  var v=parseFloat($('#wVal').value),d=$('#wDate').value||iso(TODAY);
+  if(!v){toast('اكتبي الوزن');return;}
+  S.weights=S.weights.filter(function(x){return x.d!==d;});
+  S.weights.push({d:d,v:v});save();$('#wVal').value='';renderTrack();toast('تم إضافة القياس');
+};
+$('#btnAddL').onclick=function(){
+  var c=parseFloat($('#lCalf').value),a=parseFloat($('#lAnk').value),d=$('#lDate').value||iso(TODAY);
+  if(!c&&!a){toast('اكتبي قياس واحد على الأقل');return;}
+  S.legs=(S.legs||[]).filter(function(x){return x.d!==d;});
+  S.legs.push({d:d,c:c||null,a:a||null});save();
+  $('#lCalf').value='';$('#lAnk').value='';renderLegs();toast('تم إضافة القياس');
+};
+$('#btnAddC').onclick=function(){
+  var txt=$('#cTxt').value.trim(), pts=parseInt($('#cPts').value,10)||1,
+      rep=$('#cRep').value==='1', core=$('#cCore').checked, k=iso(TODAY);
+  if(!txt){toast('اكتبي اسم المهمة');return;}
+  if(editingC){
+    S.customList.forEach(function(x){
+      if(x.id===editingC){x.t=txt;x.p=pts;x.core=core;x.rep=rep;
+        if(rep&&!x.from)x.from=k; if(!rep)x.d=x.d||k;}
+    });
+    toast('تم التعديل');
+  } else {
+    var id='c'+Date.now().toString(36)+Math.floor(Math.random()*900+100);
+    S.customList.push({id:id,t:txt,p:pts,core:core,rep:rep,d:k,from:k});
+    toast('تمت الإضافة · +'+ptTxt(pts)+' متاحة');
+  }
+  save();resetCustomForm();renderToday();
+};
+$('#btnCancelC').onclick=function(){resetCustomForm();};
+$('#btnSavePts').onclick=function(){
+  S.set.ptPray=Math.max(1,parseInt($('#ptPray').value,10)||10);
+  S.set.ptCore=Math.max(1,parseInt($('#ptCore').value,10)||3);
+  S.set.ptNorm=Math.max(1,parseInt($('#ptNorm').value,10)||2);
+  S.set.ptCustom=Math.max(1,parseInt($('#ptCustom').value,10)||5);
+  save();renderToday();toast('تم حفظ النقاط');
+};
+$('#btnSaveSet').onclick=function(){
+  S.set.mode=$('#modeSel').value;S.set.vacS=$('#vacS').value;S.set.vacE=$('#vacE').value;
+  S.set.wkWake=$('#wkWake').value;S.set.vcWake=$('#vcWake').value;save();renderToday();toast('تم حفظ الإعدادات');
+};
+$('#btnPwSave').onclick=function(){
+  var o=$('#pwOld').value,n=$('#pwNew').value,n2=$('#pwNew2').value;
+  if(S.set.pwOn!==false&&hash(o)!==S.set.pw){toast('كلمة السر الحالية غير صحيحة');return;}
+  if(!n||n.length<4){toast('اختاري كلمة سر ٤ أحرف فأكثر');return;}
+  if(n!==n2){toast('التأكيد ما يطابق');return;}
+  S.set.pw=hash(n);save();
+  store.set(UKEY,S.set.pw);
+  $('#pwOld').value='';$('#pwNew').value='';$('#pwNew2').value='';
+  toast('تم تغيير كلمة السر');
+};
+$('#pwOn').onchange=function(){
+  S.set.pwOn=$('#pwOn').checked;save();
+  toast(S.set.pwOn?'القفل مفعّل':'القفل معطّل');
+};
+$('#btnLockNow').onclick=function(){lockNow();};
+$('#btnExp').onclick=function(){
+  var b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='نسخة-منظم-'+iso(TODAY)+'.json';a.click();
+};
+$('#btnImp').onclick=function(){$('#fileImp').click();};
+$('#fileImp').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{S=JSON.parse(r.result);save();location.reload();}catch(x){toast('الملف غير صالح');}};
+  r.readAsText(f);
+};
+$('#btnReset').onclick=function(){
+  if(confirm('متأكدة؟ بينمسح كل تقدمك وتسجيلاتك.')){store.del(KEY);location.reload();}
+};
+
+/* ---------- تشغيل ---------- */
+function bootApp(){
+  $('#lock').style.display='none';
+  $('#app').style.display='';
+  if(!S.weights.length){S.weights.push({d:S.start,v:126});save();}
+  $('#wDate').value=iso(TODAY);
+  $('#lDate').value=iso(TODAY);
+  $('#cycDate').value=iso(TODAY);
+  resetCustomForm();
+  renderToday();renderWeek();
+}
+function lockNow(){
+  store.del(UKEY);
+  try{sessionStorage.removeItem(UKEY);}catch(e){}
+  $('#app').style.display='none';
+  $('#lock').style.display='';
+  $('#pwIn').value='';$('#pwErr').textContent='';
+  window.scrollTo(0,0);
+}
+function tryUnlock(){
+  var v=$('#pwIn').value;
+  if(hash(v)!==S.set.pw){
+    $('#pwErr').textContent='كلمة السر غير صحيحة';
+    $('#pwIn').value='';$('#pwIn').focus();return;
+  }
+  if($('#pwRem').checked)store.set(UKEY,S.set.pw);
+  else {try{sessionStorage.setItem(UKEY,S.set.pw);}catch(e){}}
+  bootApp();
+}
+$('#pwGo').onclick=tryUnlock;
+$('#pwIn').onkeydown=function(e){if(e.key==='Enter')tryUnlock();};
+
+load();
+var unlocked=false;
+try{unlocked=(store.get(UKEY)===S.set.pw)||(sessionStorage.getItem(UKEY)===S.set.pw);}catch(e){unlocked=(store.get(UKEY)===S.set.pw);}
+if(S.set.pwOn===false||unlocked)bootApp();
+else{$('#lock').style.display='';setTimeout(function(){$('#pwIn').focus();},250);}
+})();
+</script>
+</body>
+</html>
